@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "DAX Reimagined"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "aa1b0e40-bc73-beaf-447f-1937d55156c1"
+  }
+}

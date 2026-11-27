@@ -1,0 +1,34 @@
+table MetricSelector_Sales
+	lineageTag: 738929b8-adf7-4a8a-994a-82ad7334e02b
+
+	column MetricKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a824ceb-8b6e-4879-8b58-281dd98794eb
+		summarizeBy: count
+		sourceColumn: MetricKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column MetricLabel
+		dataType: string
+		lineageTag: 262d5e12-8dbf-4685-964b-01dd6af67f84
+		summarizeBy: none
+		sourceColumn: MetricLabel
+
+		annotation SummarizationSetBy = Automatic
+
+	partition MetricSelector_Sales = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlTSUQpOzEktVorViVYyAvICivLTMkvAXGMgN7A0Ma8ks6RSKTYWAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [MetricKey = _t, MetricLabel = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"MetricKey", Int64.Type}, {"MetricLabel", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","Sales","Revenue",Replacer.ReplaceText,{"MetricLabel"})
+				in
+				    #"Replaced Value"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,55 @@
+table FactCurrency
+	lineageTag: 9db9de82-100b-46c9-8822-3240908c4cb3
+
+	column CurrencyCode
+		dataType: string
+		lineageTag: 9e0fa90b-3ffc-4c6c-86c3-ca6a229f8c12
+		summarizeBy: none
+		sourceColumn: CurrencyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column AvgRate
+		dataType: double
+		lineageTag: 24ee5775-a6a5-416f-90ae-d9d05564a72a
+		summarizeBy: sum
+		sourceColumn: AvgRate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FactCurrencyRate
+		dataType: double
+		lineageTag: 5e25a39c-5261-4312-b023-3ceb9269e537
+		summarizeBy: sum
+		sourceColumn: FactCurrencyRate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MonthDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 5debad46-1c4a-4a58-8274-265f4b1dc57c
+		summarizeBy: count
+		sourceColumn: MonthDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactCurrency = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 Executive Dashboards\Dashboards\Dashboards.xlsx"), null, true),
+				    FactCurrency_Sheet = Source{[Item="FactCurrency",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(FactCurrency_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"MonthDateKey", Int64.Type}, {"CurrencyCode", type text}, {"AvgRate", type number}, {"FactCurrencyRate", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

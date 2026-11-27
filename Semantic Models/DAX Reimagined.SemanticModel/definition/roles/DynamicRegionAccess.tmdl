@@ -1,0 +1,30 @@
+role DynamicRegionAccess
+	modelPermission: read
+
+	tablePermission DimCustomer =
+			VAR CurrentUser =
+			    LOWER ( USERPRINCIPALNAME () )
+			
+			VAR CurrentDate =
+			    TODAY ()
+			
+			VAR CurrentCustomerRegion =
+			    'DimCustomer'[Region]
+			
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            'SecurityUserRegion',
+			            LOWER ( 'SecurityUserRegion'[UserPrincipalName] ) = CurrentUser
+			                && 'SecurityUserRegion'[IsActive] = TRUE ()
+			                && 'SecurityUserRegion'[EffectiveFrom] <= CurrentDate
+			                && 'SecurityUserRegion'[EffectiveTo] >= CurrentDate
+			                && (
+			                    'SecurityUserRegion'[Region] = CurrentCustomerRegion
+			                        || 'SecurityUserRegion'[Region] = "*"
+			                )
+			        )
+			    ) > 0
+
+	annotation PBI_Id = 86f5fa1b05e1471babbc6d2df46468f2
+

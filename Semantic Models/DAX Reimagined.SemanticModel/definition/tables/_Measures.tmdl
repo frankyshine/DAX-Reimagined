@@ -1,0 +1,1505 @@
+table _Measures
+	lineageTag: 11c8caaa-47f7-4306-81da-095005305684
+
+	measure 'Total Sales' =
+			
+			SUM ( FactSales[SalesAmount] )
+		displayFolder: 01 Core Metrics\Revenue
+		lineageTag: 25a84df6-0d35-4f79-9236-67a105e1bd1a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Profit' =
+			
+			SUM ( FactSales[SalesAmount] )
+			    - SUM ( FactSales[TotalProductCost] )
+		displayFolder: 01 Core Metrics\Profitability
+		lineageTag: 06635a26-ce27-48aa-adcb-a79145405182
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Quantity' =
+			
+			SUM ( FactSales[OrderQuantity] )
+		formatString: 0
+		displayFolder: 01 Core Metrics\Volume
+		lineageTag: c2a3697f-78c3-4baf-95ed-984e23f26600
+
+	measure '1 Window Period_EndDate' =
+			
+			CALCULATE (
+			    MAX ( 'DimDate'[Date] ),
+			    REMOVEFILTERS ( 'DimDate' )
+			)
+		formatString: General Date
+		displayFolder: 06 Dynamic Analysis\Rolling Window
+		lineageTag: 07120fb2-1b13-4759-b859-d921f43b0099
+
+	measure '2 Window Period StartDate' =
+			
+			VAR _EndDate = [1 Window Period_EndDate]
+			VAR _Period  = SELECTEDVALUE ( DateRangeSelector[PeriodLabel], "YTD" )
+			RETURN
+			    SWITCH (
+			        _Period,
+			        "1W", _EndDate - 7,
+			        "1M", EDATE ( _EndDate, -1 ),
+			        "3M", EDATE ( _EndDate, -3 ),
+			        "YTD", DATE ( YEAR ( _EndDate ), 1, 1 ),
+			        "1Y", DATE ( YEAR ( _EndDate ) - 1, MONTH ( _EndDate ), DAY ( _EndDate ) ),
+			        "5Y", DATE ( YEAR ( _EndDate ) - 5, MONTH ( _EndDate ), DAY ( _EndDate ) ),
+			        _EndDate
+			    )
+		formatString: General Date
+		displayFolder: 06 Dynamic Analysis\Rolling Window
+		lineageTag: ff2af676-733c-4e21-8b1a-5f276551e7ae
+
+	measure '4 Dynamic Metric over Window Period' =
+			
+			CALCULATE (
+			    [3 Dynamic Metric],
+			    KEEPFILTERS (
+			        DATESBETWEEN (
+			            'DimDate'[Date],
+			            [2 Window Period StartDate],
+			            [1 Window Period_EndDate]
+			        )
+			    )
+			)
+		displayFolder: 06 Dynamic Analysis\Rolling Window
+		lineageTag: 901e874c-c5f2-4290-ac88-721fa03bc388
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '3 Dynamic Metric' = ```
+			
+			VAR _Metric =
+			    SELECTEDVALUE ( MetricSelector_Sales[MetricLabel], "Sales" )
+			    RETURN
+			    SWITCH (
+			        _Metric,
+			        "Revenue", [Total Sales],
+			        "Profit", [Total Profit],
+			        "Quantity", [Total Quantity],
+			        BLANK ()
+			    )
+			
+			```
+		displayFolder: 06 Dynamic Analysis\Rolling Window
+		lineageTag: 33aba86d-333e-4a74-be47-108718121b4f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Dynamic Metric over Window Period' = ```
+			
+			
+			VAR _EndDate =
+			    CALCULATE (
+			        MAX ( 'DimDate'[Date] ),
+			        REMOVEFILTERS ( 'DimDate' )
+			    )
+			
+			VAR _WindowPeriod =
+			    SELECTEDVALUE ( DateRangeSelector[PeriodLabel], "YTD" )
+			
+			-- Calculate start date based on selected period
+			VAR _StartDate =
+			    SWITCH (
+			        _WindowPeriod,
+			        "1W", _EndDate - 7,
+			        "1M", EDATE ( _EndDate, -1 ),
+			        "3M", EDATE ( _EndDate, -3 ),
+			        "YTD", DATE ( YEAR ( _EndDate ), 1, 1 ),
+			        "1Y", DATE ( YEAR ( _EndDate ) - 1, MONTH ( _EndDate ), DAY ( _EndDate ) ),
+			        "5Y", DATE ( YEAR ( _EndDate ) - 5, MONTH ( _EndDate ), DAY ( _EndDate ) )
+			    )
+			
+			
+			--  Determine which metric to evaluate
+			
+			VAR _Metric =
+			    SELECTEDVALUE ( MetricSelector_Sales[MetricLabel], "Sales" )
+			
+			VAR _MetricResult =
+			    SWITCH (
+			        _Metric,
+			        "Sales", [Total Sales],
+			        "Profit", [Total Profit],
+			        "Quantity", [Total Quantity],
+			        BLANK ()
+			    )
+			
+			RETURN
+			CALCULATE (
+			    _MetricResult,
+			    KEEPFILTERS (  
+			        DATESBETWEEN ( 
+			                    'DimDate'[Date], 
+			                    _StartDate, 
+			                    _EndDate ) 
+			        )
+			)
+			```
+		displayFolder: 99 Cleanup Candidates\Legacy\Duplicates
+		lineageTag: 6879e2bd-15f1-4502-909a-92a7c4d7c2d8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sales Growth %' =
+			
+			VAR CurrentSales = [Total Sales]
+			VAR PriorSales =
+			    CALCULATE (
+			        [Total Sales],
+			        DATEADD ( DimDate[Date], -1, YEAR )
+			    )
+			RETURN
+			DIVIDE ( CurrentSales - PriorSales, PriorSales )
+		displayFolder: 99 Cleanup Candidates\Legacy\Growth
+		lineageTag: 7580d8b4-4ef0-4a38-bd84-4cadf8755385
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sales Growth Target %' =
+			CALCULATE (
+			    AVERAGE ( FactGrowthBenchmarks[TargetGrowthPct] ),
+			    TREATAS (
+			        VALUES ( DimDate[CalendarYear] ),
+			        FactGrowthBenchmarks[Year]
+			    ),
+			    TREATAS (
+			        VALUES ( DimProduct[Category] ),
+			        FactGrowthBenchmarks[ProductCategory]
+			    )
+			)
+		formatString: 0.0%
+		displayFolder: 99 Cleanup Candidates\Legacy\Growth
+		lineageTag: f93c063a-b473-44ca-ad3f-159e33b5e22b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sales Target Variance' =
+			VAR _Target = [Sales Growth Target %]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Target ),
+			        [Sales Growth %] - _Target
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 99 Cleanup Candidates\Legacy\Growth
+		lineageTag: 0665fe45-8541-4eb1-8978-6bb5870e0e16
+
+	measure 'Sales Growth Achievement %' = DIVIDE ( [Sales Growth %], [Sales Growth Target %] )
+		formatString: 0.0%
+		displayFolder: 99 Cleanup Candidates\Legacy\Growth
+		lineageTag: 20521459-fb85-4bc8-b09a-f4422d9067dc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sales Growth Status' =
+			VAR _Growth = [Sales Growth %]
+			VAR _Target = [Sales Growth Target %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Growth ) || ISBLANK ( _Target ), BLANK (),
+			        _Growth > _Target, "Above Target",
+			        _Growth < _Target, "Below Target",
+			        "At Target"
+			    )
+		displayFolder: 99 Cleanup Candidates\Legacy\Growth
+		lineageTag: 7c572db3-4b3f-491d-9073-03878cadd973
+
+	measure 'KPI_Sales Growth vs Target' =
+			VAR _Target = [Revenue Growth Target %]
+			VAR _Variance = [Revenue Growth vs Target (pp)]
+			VAR _VarianceText =
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Variance ), BLANK (),
+			        _Variance > 0,
+			            FORMAT ( _Variance * 100, "+0.0" ) & " pp above target",
+			        _Variance < 0,
+			            "-" & FORMAT ( ABS ( _Variance ) * 100, "0.0" ) & " pp below target",
+			        "on target"
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( _Target ) || ISBLANK ( _Variance ),
+			        BLANK (),
+			        "Target: " & FORMAT ( _Target, "0.0%" ) & " | " & _VarianceText
+			    )
+		displayFolder: 99 Cleanup Candidates\Legacy\KPIs
+		lineageTag: d8c0a775-dc6a-4330-a409-04c1d6ba4ac4
+
+	measure 'Selected Currency' =
+			
+			SELECTEDVALUE ( 'Currency Selector'[Currency], "USD" )
+		displayFolder: 06 Dynamic Analysis\Currency
+		lineageTag: ef6ad6b8-64ca-4238-ab9e-5b6e249cdd4d
+
+	measure 'Selected Conversion Rate' =
+			
+			VAR Curr = [Selected Currency]
+			RETURN
+			CALCULATE (
+			    AVERAGE ( FactCurrencyRate[ConversionRate] ),
+			    TREATAS ( VALUES ( DimDate[Monthkey] ), FactCurrencyRate[MonthKey] ),
+			    TREATAS ( { Curr }, FactCurrencyRate[ToCurrency] )
+			)
+		displayFolder: 06 Dynamic Analysis\Currency
+		lineageTag: 1185cf45-abbc-424b-91c5-4db509151bb5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Sales Converted' =
+			
+			[Total Sales] * [Selected Conversion Rate]
+		displayFolder: 06 Dynamic Analysis\Currency
+		lineageTag: 7c266353-58b3-4ed0-9d2b-53a6b3dbee5e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Icon_Arrow_up = "↑"
+		displayFolder: 07 Presentation\Icons
+		lineageTag: 5fc292e0-6b14-4d3d-980e-3226be148114
+
+	measure Title_Sales = " Performance"
+		displayFolder: 07 Presentation\Titles
+		lineageTag: d2270443-4ac9-4bba-a51a-81f7f9e6a1ab
+
+	measure Measure3
+		displayFolder: 99 Cleanup Candidates\Placeholders
+		lineageTag: 118f92d1-af01-428d-a1cb-41dec98d41bb
+
+	measure 'Measure 4'
+		displayFolder: 99 Cleanup Candidates\Placeholders
+		lineageTag: a4e1bc7f-654c-4aeb-96e6-22a43c84ec47
+
+	measure 'Measure 5'
+		displayFolder: 99 Cleanup Candidates\Placeholders
+		lineageTag: 63f6685b-178c-4339-9251-4391180c0970
+
+	measure Icon_Arrow_down = "↓"
+		displayFolder: 07 Presentation\Icons
+		lineageTag: 3a77554d-aa45-4a5c-91cf-f40c89dcec6e
+
+	measure HexCode_green = "#16856B"
+		displayFolder: 07 Presentation\Colors
+		lineageTag: 45d5f044-8d27-43c4-b9d0-3f1f8be8554a
+
+	measure HexCode_red = "#C74655"
+		displayFolder: 07 Presentation\Colors
+		lineageTag: a01776bc-3d30-43e5-ad79-3bad726243ce
+
+	measure Icon_Plus_sign = "+"
+		displayFolder: 07 Presentation\Icons
+		lineageTag: ae62520b-bffc-432d-bdf5-ed19ca3baa39
+
+	measure Icon_Minus_sign = "-"
+		displayFolder: 07 Presentation\Icons
+		lineageTag: 4e51afd3-217d-452e-b308-dd30fedf8ab8
+
+	measure icon_DeltaUp_filled = "▲"
+		displayFolder: 07 Presentation\Icons
+		lineageTag: 5f168ccb-5e00-477a-827c-b75905496d9a
+
+	measure icon_DeltaDown_filled = "▼"
+		displayFolder: 07 Presentation\Icons
+		lineageTag: 32f5092c-285d-49ca-8c51-ab1894b5ae09
+
+	measure 'Sales YoY' =
+			VAR _RevenuePY = [Revenue PY]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _RevenuePY ),
+			        [Total Sales] - _RevenuePY
+			    )
+		formatString: $#,0;($#,0);$0
+		displayFolder: 99 Cleanup Candidates\Legacy\Revenue
+		lineageTag: d52cd495-b2cf-4636-883d-ad61b0326be2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Measure1
+		displayFolder: 99 Cleanup Candidates\Placeholders
+		lineageTag: 2121c87c-f011-4f0d-948f-ff8237bd4a60
+
+	measure 'KPI_Sales_Gross Margin YOY' =
+			VAR _Change = [Gross Margin YoY Change (pp)]
+			VAR _Arrow =
+			    SWITCH (
+			        TRUE (),
+			        _Change > 0, "↑",
+			        _Change < 0, "↓",
+			        "→"
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( _Change ),
+			        BLANK (),
+			        "vs PY: " & _Arrow & " " &
+			        FORMAT ( ABS ( _Change ) * 100, "0.0" ) & " pp"
+			    )
+		displayFolder: 99 Cleanup Candidates\Legacy\KPIs
+		lineageTag: fc52e89f-ab97-489d-9d71-d0c0621f2598
+
+	measure 'Sales - Gross Margin Growth' =
+			VAR _MarginPY = [Gross Margin % PY]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _MarginPY ),
+			        [Gross Margin %] - _MarginPY
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 99 Cleanup Candidates\Legacy\Margin
+		lineageTag: e13b86c3-10c7-42cc-aa56-2745f617d13f
+
+	measure 'Sales - Gross Margin %' = DIVIDE ( [Gross Profit], [Total Sales] )
+		formatString: 0.0%
+		displayFolder: 99 Cleanup Candidates\Legacy\Margin
+		lineageTag: 3d8c63ab-0228-4295-8820-db212518b4b6
+
+	measure 'Sales - Gross Profit' = [Total Sales] - [Cost of Goods Sold]
+		displayFolder: 99 Cleanup Candidates\Legacy\Margin
+		lineageTag: 128efed1-5a48-45e6-8788-872e2f407fde
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cost of Goods Sold' =
+			
+			SUM ( FactSales[TotalProductCost] )
+		displayFolder: 01 Core Metrics\Profitability
+		lineageTag: 14fb27f5-74ee-4b83-a45f-5b7d93d7e44c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure KPI_Sales_YOY% =
+			VAR _VariancePct = [Revenue YoY %]
+			RETURN
+			    IF (
+			        ISBLANK ( _VariancePct ),
+			        BLANK (),
+			        FORMAT ( _VariancePct, "+0.0%;-0.0%;0.0%" )
+			    )
+		displayFolder: 99 Cleanup Candidates\Legacy\KPIs
+		lineageTag: 81efd5a0-7369-46b0-a298-65b2e823b522
+
+	measure SubTitle_Sales = "Revenue and Budget"
+		displayFolder: 07 Presentation\Titles
+		lineageTag: 539d45ad-6880-4b6e-90cc-95233ff126a1
+
+	measure 'Pareto Tier' =
+			VAR _ROI = [Campaign ROI]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _ROI ), BLANK (),
+			        _ROI >= 0.30, "High ROI",
+			        _ROI >= 0.15, "Moderate ROI",
+			        "Low ROI"
+			    )
+		displayFolder: 04 Marketing Analytics\Pareto
+		lineageTag: cc96e001-9107-4298-989d-fcda76949dc0
+
+	measure 'Campaign Score' =
+			
+			-- Overall Impact (a weighted combination)
+			[Campaign ROI] * 0.6 + [Campaign Uplift %] * 0.4
+		displayFolder: 04 Marketing Analytics\Performance
+		lineageTag: 2e1e8e72-f7fa-4530-bd38-a123b75a7d87
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Campaign Spend' =
+			VAR _YearDateKeys = VALUES ( DimDate[YearDateKey] )
+			RETURN
+			    CALCULATE (
+			        SUM ( FactCampaignPerformance[Spend] ),
+			        TREATAS (
+			            _YearDateKeys,
+			            FactCampaignPerformance[YearDateKey]
+			        )
+			    )
+		formatString: $#,0;($#,0);$0
+		displayFolder: 04 Marketing Analytics\Performance
+		lineageTag: ed5d3aa3-314c-4a4e-819a-a89dc65241c7
+
+	measure 'Campaign Incremental Sales' =
+			VAR _YearDateKeys = VALUES ( DimDate[YearDateKey] )
+			RETURN
+			    CALCULATE (
+			        SUM ( FactCampaignPerformance[IncrementalSales] ),
+			        TREATAS (
+			            _YearDateKeys,
+			            FactCampaignPerformance[YearDateKey]
+			        )
+			    )
+		formatString: $#,0;($#,0);$0
+		displayFolder: 04 Marketing Analytics\Performance
+		lineageTag: ffd83764-5976-4739-a88d-c1729bd31583
+
+	measure 'Campaign Uplift %' = ```
+			
+			VAR YearDateKeys = VALUES ( DimDate[YearDateKey] )
+			RETURN
+			CALCULATE (
+			    AVERAGE ( FactCampaignPerformance[UpliftPct] ),
+			    TREATAS ( YearDateKeys, FactCampaignPerformance[YearDateKey] )
+			)
+			
+			
+			```
+		displayFolder: 04 Marketing Analytics\Performance
+		lineageTag: 11b008e7-2aad-4ee5-8e9e-6622d00e484a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Campaign ROI' =
+			VAR _YearDateKeys = VALUES ( DimDate[YearDateKey] )
+			VAR _ROIContribution =
+			    CALCULATE (
+			        SUMX (
+			            FactCampaignPerformance,
+			            FactCampaignPerformance[Spend]
+			                * FactCampaignPerformance[ROI]
+			        ),
+			        TREATAS (
+			            _YearDateKeys,
+			            FactCampaignPerformance[YearDateKey]
+			        )
+			    )
+			RETURN
+			    DIVIDE ( _ROIContribution, [Campaign Spend] )
+		formatString: 0.0%
+		displayFolder: 04 Marketing Analytics\Performance
+		lineageTag: 124aae36-6746-4edb-a97a-ee7097d11330
+
+	measure 'Campaign Incremental Margin' =
+			VAR _YearDateKeys = VALUES ( DimDate[YearDateKey] )
+			RETURN
+			    CALCULATE (
+			        SUMX (
+			            FactCampaignPerformance,
+			            FactCampaignPerformance[Spend]
+			                * ( 1 + FactCampaignPerformance[ROI] )
+			        ),
+			        TREATAS (
+			            _YearDateKeys,
+			            FactCampaignPerformance[YearDateKey]
+			        )
+			    )
+		displayFolder: 04 Marketing Analytics\Performance
+		lineageTag: ae434036-8871-4280-9efc-68f943dd35c7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Funnel Impressions' =
+			
+			VAR _YearDateKeys =
+			    VALUES ( DimDate[YearDateKey] )
+			RETURN
+			    CALCULATE (
+			        SUM ( FactCampaignPerformance[Impressions] ),
+			        TREATAS (
+			            _YearDateKeys,
+			            FactCampaignPerformance[YearDateKey]
+			        )
+			    )
+		formatString: 0
+		displayFolder: 04 Marketing Analytics\Funnel
+		lineageTag: f1ebb889-c927-4c04-987c-680423896a4e
+
+	measure 'Funnel Clicks' =
+			
+			VAR _YearDateKeys =
+			    VALUES ( DimDate[YearDateKey] )
+			RETURN
+			    CALCULATE (
+			        SUM ( FactCampaignPerformance[Clicks] ),
+			        TREATAS (
+			            _YearDateKeys,
+			            FactCampaignPerformance[YearDateKey]
+			        )
+			    )
+		formatString: 0
+		displayFolder: 04 Marketing Analytics\Funnel
+		lineageTag: cf830eb7-661e-4e0d-b38c-78c45cba1d10
+
+	measure 'Funnel Conversions' =
+			
+			VAR _YearDateKeys =
+			    VALUES ( DimDate[YearDateKey] )
+			RETURN
+			    CALCULATE (
+			        SUM ( FactCampaignPerformance[Conversions] ),
+			        TREATAS (
+			            _YearDateKeys,
+			            FactCampaignPerformance[YearDateKey]
+			        )
+			    )
+		formatString: 0
+		displayFolder: 04 Marketing Analytics\Funnel
+		lineageTag: a5117bfd-c72b-4ae4-a3b1-1b6de2ad6307
+
+	measure 'Funnel Frequency' = DIVIDE ( [Funnel Impressions], [Funnel Reach] )
+		displayFolder: 04 Marketing Analytics\Funnel
+		lineageTag: 59960a1b-c117-4970-9288-a65912be1da5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CTR %' = ```
+			DIVIDE ( [Funnel Clicks], [Funnel Impressions] )
+			
+			```
+		displayFolder: 04 Marketing Analytics\Efficiency
+		lineageTag: 051bc959-9ed8-4296-81ba-e535bac04644
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CVR %' = DIVIDE ( [Funnel Conversions], [Funnel Clicks] )
+		displayFolder: 04 Marketing Analytics\Efficiency
+		lineageTag: 48a2447c-a784-4287-8e68-a6c3fca88f56
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CPM = ```
+			DIVIDE ( [Campaign Spend], [funnel Impressions] ) * 1000
+			
+			
+			```
+		displayFolder: 04 Marketing Analytics\Efficiency
+		lineageTag: 6d70fb79-16a0-4261-94b0-e130d872ab08
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CPC = DIVIDE ( [Campaign Spend], [Funnel Clicks] )
+		displayFolder: 04 Marketing Analytics\Efficiency
+		lineageTag: bd005e12-71f4-48f8-bcf6-fa31f07a0c3b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CPA = DIVIDE ( [Campaign Spend], [funnel Conversions] )
+		displayFolder: 04 Marketing Analytics\Efficiency
+		lineageTag: 80775f6b-1e4c-4cc8-b3bf-acb0a6b5738f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Funnel Reach' =
+			
+			VAR _YearDateKeys =
+			    VALUES ( DimDate[YearDateKey] )
+			RETURN
+			    CALCULATE (
+			        SUM ( FactCampaignPerformance[Reach] ),
+			        TREATAS (
+			            _YearDateKeys,
+			            FactCampaignPerformance[YearDateKey]
+			        )
+			    )
+		formatString: 0
+		displayFolder: 04 Marketing Analytics\Funnel
+		lineageTag: 3172757f-e55a-48a0-8c62-6278f15cd48d
+
+	measure 'Budget Amount' = ```
+			
+			CALCULATE (
+			    SUM ( FactBudget[BudgetAmount] ),
+			    TREATAS ( VALUES ( DimDate[YearDateKey] ), FactBudget[YearDateKey] ),
+			    TREATAS ( VALUES ( DimProduct[ProductKey] ), FactBudget[ProductKey] )
+			)
+			
+			```
+		displayFolder: 02 Business Metrics\Budget
+		lineageTag: a35a1610-f1ea-4a3b-a9d0-ffc23996e264
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sales Growth Target %1' =
+			
+			CALCULATE (
+			    AVERAGE ( FactGrowthBenchmarks[TargetGrowthPct] ),
+			    TREATAS ( VALUES ( DimDate[CalendarYear] ), FactGrowthBenchmarks[Year] ),
+			    TREATAS ( VALUES ( DimProduct[Category] ), FactGrowthBenchmarks[ProductCategory] )
+			)
+		displayFolder: 99 Cleanup Candidates\Legacy\Growth
+		lineageTag: 15573a61-6f18-4753-8572-e02bdec106b2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Variance (vs Budget Sales)' = ```
+			
+			[Campaign Incremental Sales] - [Budget Amount]
+			
+			```
+		displayFolder: 99 Cleanup Candidates\Ambiguous Budget Logic
+		lineageTag: 54150f20-c3d2-46fc-90b0-a4cb7b7b512e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Variance % (vs Budget Sales)' =
+			
+			DIVIDE ( [Variance (vs Budget Sales)], [Budget Amount] )
+		displayFolder: 99 Cleanup Candidates\Ambiguous Budget Logic
+		lineageTag: e85daebd-6408-46ac-9ffb-4322a51374d9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Campaign Rank by Margin' =
+			RANKX (
+			    ALLSELECTED ( DimPromotion[PromotionName] ),
+			    [Campaign Incremental Margin],
+			    ,
+			    DESC,
+			    DENSE
+			)
+		formatString: 0
+		displayFolder: 04 Marketing Analytics\Pareto
+		lineageTag: c88aaad6-a625-41bc-952b-eb2ffe0eeae7
+
+	measure 'Campaign Count' = ```
+			
+			COUNTROWS ( VALUES ( DimPromotion[PromotionName] ) )
+			
+			```
+		formatString: 0
+		displayFolder: 04 Marketing Analytics\Performance
+		lineageTag: 249aa0ab-b98b-44c9-a954-4fac2f1ad4b7
+
+	measure 'Total Campaign Margin' =
+			CALCULATE (
+			    [Campaign Incremental Margin],
+			    ALLSELECTED ( DimPromotion[PromotionName] )
+			)
+		formatString: $#,0;($#,0);$0
+		displayFolder: 04 Marketing Analytics\Pareto
+		lineageTag: 1d1b01ed-02cc-48ca-bfdb-f7409b1e49aa
+
+	measure 'Total Campaign Spend' = ```
+			
+			CALCULATE ( [Campaign Spend], VALUES ( DimPromotion[PromotionName] ) )
+			
+			```
+		displayFolder: 04 Marketing Analytics\Performance
+		lineageTag: 7ae92f71-4ba8-4472-a281-00af8456b8ea
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cumulative Campaign Margin' =
+			VAR _CurrentRank = [Campaign Rank by Margin]
+			VAR _CampaignsToCurrentRank =
+			    TOPN (
+			        _CurrentRank,
+			        ALLSELECTED ( DimPromotion[PromotionName] ),
+			        [Campaign Incremental Margin], DESC,
+			        DimPromotion[PromotionName], ASC
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _CurrentRank ),
+			        SUMX (
+			            _CampaignsToCurrentRank,
+			            CALCULATE ( [Campaign Incremental Margin] )
+			        )
+			    )
+		formatString: $#,0;($#,0);$0
+		displayFolder: 04 Marketing Analytics\Pareto
+		lineageTag: c819bfba-ad3a-465d-9d1c-1f4acfc93dbc
+
+	measure 'Cumulative Campaign Spend' =
+			VAR _ThisRank = [Campaign Rank by Margin]
+			VAR _CampaignsToCurrentRank =
+			    TOPN (
+			        _ThisRank,
+			        ALLSELECTED ( DimPromotion[PromotionName] ),
+			        [Campaign Incremental Margin], DESC,
+			        DimPromotion[PromotionName], ASC
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _ThisRank ),
+			        SUMX (
+			            _CampaignsToCurrentRank,
+			            CALCULATE ( [Campaign Spend] )
+			        )
+			    )
+		displayFolder: 04 Marketing Analytics\Pareto
+		lineageTag: 24017324-8417-466b-9dc7-690efbde369e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cumulative Margin %' =
+			DIVIDE (
+			    [Cumulative Campaign Margin],
+			    [Total Campaign Margin]
+			)
+		formatString: 0.0%
+		displayFolder: 04 Marketing Analytics\Pareto
+		lineageTag: c0f1a2f4-33d0-4188-959d-4c5736657e13
+
+	measure 'Cumulative ROI %' =
+			DIVIDE (
+			    [Cumulative Campaign Margin] - [Cumulative Campaign Spend],
+			    [Cumulative Campaign Spend]
+			)
+		formatString: 0.0%
+		displayFolder: 04 Marketing Analytics\Pareto
+		lineageTag: bc82971e-aa2b-4980-8653-b443d17ff131
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'TopN Filter Flag' =
+			VAR _TopN = SELECTEDVALUE ( 'TopN Selector'[N], 5 )
+			VAR _Rank = [Campaign Rank by Margin]
+			RETURN
+			    IF ( NOT ISBLANK ( _Rank ) && _Rank <= _TopN, 1, 0 )
+		displayFolder: 04 Marketing Analytics\Ranking and Selection
+		lineageTag: 3367dc6d-018d-445a-80f4-c37e7cb91c7c
+
+	measure 'Promotions to 80%' =
+			VAR _Campaigns =
+			    ADDCOLUMNS (
+			        ALLSELECTED ( DimPromotion[PromotionName] ),
+			        "@Rank", CALCULATE ( [Campaign Rank by Margin] ),
+			        "@CumulativePct", CALCULATE ( [Cumulative Margin %] )
+			    )
+			RETURN
+			    MINX (
+			        FILTER (
+			            _Campaigns,
+			            [@CumulativePct] >= 0.80
+			        ),
+			        [@Rank]
+			    )
+		formatString: 0
+		displayFolder: 04 Marketing Analytics\Pareto
+		lineageTag: f46bc381-71e5-4d41-ab36-a9606b7e5f48
+
+	measure 'Pareto 80% Cutoff Point(Y)' =
+			
+			VAR _CutRank = [Promotions to 80%]
+			RETURN
+			    IF (
+			        [Campaign Rank by Margin] = _CutRank,
+			        [Cumulative Margin %]
+			    )
+		displayFolder: 99 Cleanup Candidates\Legacy\Duplicates
+		lineageTag: ffc5e076-d9c7-4bb9-8e3b-e185e8ee1ede
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Promotion Share to 80%' =
+			DIVIDE (
+			    [Promotions to 80%],
+			    COUNTROWS ( ALLSELECTED ( DimPromotion[PromotionName] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 04 Marketing Analytics\Pareto
+		lineageTag: 57c31cc4-799e-44db-ba27-2deae656da75
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Pareto Margin at 80%' =
+			VAR _CutRank = [Promotions to 80%]
+			VAR _Campaigns =
+			    ADDCOLUMNS (
+			        ALLSELECTED ( DimPromotion[PromotionName] ),
+			        "@Rank", CALCULATE ( [Campaign Rank by Margin] ),
+			        "@CumulativeMargin", CALCULATE ( [Cumulative Campaign Margin] )
+			    )
+			RETURN
+			    MAXX (
+			        FILTER ( _Campaigns, [@Rank] = _CutRank ),
+			        [@CumulativeMargin]
+			    )
+		displayFolder: 04 Marketing Analytics\Pareto
+		lineageTag: d82cb10f-5a4f-4b55-b965-0156aa05bc4f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure KPI_Sales_YOY =
+			VAR _Variance = [Revenue YoY Variance]
+			VAR _Arrow = SWITCH ( TRUE (), _Variance > 0, "▲", _Variance < 0, "▼", "●" )
+			RETURN
+			    IF (
+			        ISBLANK ( _Variance ),
+			        BLANK (),
+			        _Arrow & " " & FORMAT ( DIVIDE ( ABS ( _Variance ), 1000000 ), "$0.0M" )
+			    )
+		displayFolder: 99 Cleanup Candidates\Legacy\KPIs
+		lineageTag: 8a17e1af-7f93-4543-92c4-896519d82476
+
+	measure ProfitColor =
+			
+			SWITCH(
+			    TRUE(),
+			    [Gross Profit] > 0.1, "#00B050",     // green
+			      [Gross Profit] < 0, "#FF0000",       // red
+			    "#808080"                        // neutral
+			)
+		displayFolder: 07 Presentation\Colors
+		lineageTag: 1c7b7083-1efa-4487-a327-7f73da2bc440
+
+	measure Sales_YOY_color =
+			
+			var _YOY = [Revenue YoY Variance]
+			return
+			SWITCH(TRUE(),
+			    _YOY > 0 , [HexCode_green],
+			    _YOY < 0,  [HexCode_red]
+			)
+		displayFolder: 99 Cleanup Candidates\Legacy\Formatting
+		lineageTag: c6c3b643-d6c3-45fc-93e9-8b9b21c7322e
+
+	measure 'Sales_YOY %_color' =
+			
+			var _YOY = [Revenue YoY Variance]
+			return
+			SWITCH(TRUE(),
+			    _YOY > 0 , [HexCode_green],
+			    _YOY < 0,  [HexCode_red]
+			)
+		displayFolder: 99 Cleanup Candidates\Legacy\Formatting
+		lineageTag: f64c3a5b-b104-4315-865b-bee93415da4c
+
+	measure 'Sales - Gross Margin Growth_color' =
+			
+			var _YOY = [Gross Margin YoY Change (pp)]
+			return
+			SWITCH(TRUE(),
+			    _YOY > 0 , [HexCode_green],
+			    _YOY < 0,  [HexCode_red]
+			)
+		displayFolder: 99 Cleanup Candidates\Legacy\Formatting
+		lineageTag: bd1cd1f6-dfcc-4f15-bf72-9ebf7e7418c1
+
+	measure 'Sales PY' =
+			CALCULATE (
+			    [Total Sales],
+			    SAMEPERIODLASTYEAR ( DimDate[Date] )
+			)
+		displayFolder: 99 Cleanup Candidates\Legacy\Revenue
+		lineageTag: bb7361c5-2f95-40e0-9626-127bb083a2bf
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sales Profit PY' =
+			CALCULATE (
+			    [Total Profit],
+			    SAMEPERIODLASTYEAR ( DimDate[Date] )
+			)
+		displayFolder: 99 Cleanup Candidates\Legacy\Revenue
+		lineageTag: 7c56eea3-41a8-46d0-b3ed-333cb7f81c5a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Zero = 0
+		formatString: 0
+		displayFolder: 07 Presentation\Reference Values
+		lineageTag: 581ce563-a759-4484-8f3d-1ebadfd0a574
+
+	measure 'KPI_Sales Growth vs Target Variance' =
+			VAR _Variance = [Revenue Growth vs Target (pp)]
+			RETURN
+			    IF (
+			        ISBLANK ( _Variance ),
+			        BLANK (),
+			        FORMAT ( _Variance * 100, "+0.0;-0.0;0.0" ) & " pp vs target"
+			    )
+		displayFolder: 99 Cleanup Candidates\Legacy\KPIs
+		lineageTag: b5180d40-2553-44b7-94cb-0cebe4ef02c3
+
+	measure SelectedCampaignMetric =
+			
+			SELECTEDVALUE ( 'MetricSelector_Campaigns'[Metric], "Margin" )
+		displayFolder: 04 Marketing Analytics\Ranking and Selection
+		lineageTag: cc09491e-8e91-4541-b51f-c6922fcd05c3
+
+	measure CampaignMetric(Switch) =
+			
+			SWITCH (
+			    [SelectedCampaignMetric],
+			    "Margin", [Campaign Incremental Margin],
+			    "ROI",    [Campaign ROI],
+			    "Sales",  [Campaign Incremental Sales],
+			    "CPA",    [CPA]
+			)
+		displayFolder: 04 Marketing Analytics\Ranking and Selection
+		lineageTag: c422ffc9-9d5a-4358-a319-f210f4efa97d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CampaignRank(Dynamic) =
+			
+			VAR MetricValue = [CampaignMetric(Switch)]
+			VAR OrderNum =
+			    IF ( [SelectedCampaignMetric] = "CPA", 1, 0 )   -- 1 = ASC (lower CPA is better), 0=DESC
+			RETURN
+			RANKX (
+			    ALL( DimPromotion[PromotionName] ),    -- or ALL(...) if you want to ignore slicers
+			    MetricValue,
+			    OrderNum
+			)
+		formatString: 0
+		displayFolder: 04 Marketing Analytics\Ranking and Selection
+		lineageTag: 77327607-4b20-4685-9ba1-01057425128b
+
+	measure TopNFilterFlag = ```
+			
+			VAR N = SELECTEDVALUE ( 'TopN Selector'[N], 5 )   -- {5,10,20}
+			RETURN 
+			IF ( [CampaignRank(Dynamic)] <= N, 1, 0 )
+			```
+		formatString: 0
+		displayFolder: 04 Marketing Analytics\Ranking and Selection
+		lineageTag: 088cc1f8-c123-4829-8b01-d6c54f7b29f4
+
+	measure 'Sales Growth % PY' =
+			
+			CALCULATE([Revenue Growth %], SAMEPERIODLASTYEAR(DimDate[Date]))
+		displayFolder: 99 Cleanup Candidates\Legacy\Growth
+		lineageTag: 2f26d58e-d71f-446e-b81e-dfb2b8ab3631
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sales Growth % Change' =
+			VAR _GrowthPY = [Revenue Growth % PY]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _GrowthPY ),
+			        [Revenue Growth %] - _GrowthPY
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 99 Cleanup Candidates\Legacy\Growth
+		lineageTag: 0c315005-6aec-416b-ac5a-c4a977875d92
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure KPI_Sales_Growth%_Change =
+			VAR _Change = [Revenue Growth Acceleration (pp)]
+			RETURN
+			    IF (
+			        ISBLANK ( _Change ),
+			        BLANK (),
+			        "vs PY growth: " &
+			        FORMAT ( _Change * 100, "+0.0;-0.0;0.0" ) & " pp"
+			    )
+		displayFolder: 99 Cleanup Candidates\Legacy\KPIs
+		lineageTag: 834b58ae-3359-4988-854d-81ad30ac9275
+
+	measure 'Sales_Growth %_change_color' =
+			
+			var _metric = [Revenue Growth Acceleration (pp)]
+			return
+			SWITCH(TRUE(),
+			    _metric > 0 , [HexCode_green],
+			    _metric < 0,  [HexCode_red]
+			)
+		displayFolder: 99 Cleanup Candidates\Legacy\Formatting
+		lineageTag: 2f67d81a-9647-4fed-906c-8efc89d255cb
+
+	measure SubTitle_Campaigns = "Marketing Campaigns"
+		displayFolder: 07 Presentation\Titles
+		lineageTag: 07575c7c-e944-44e4-baa1-b8753f765f9a
+
+	measure 'Gross Margin % PY' =
+			CALCULATE (
+			    [Gross Margin %],
+			    SAMEPERIODLASTYEAR ( DimDate[Date] )
+			)
+		formatString: 0.0%
+		displayFolder: 03 Time Intelligence\Profitability
+		lineageTag: 23a761b2-a473-4e44-80f0-3658f928ed9a
+
+	measure 'Revenue YoY %' =
+			VAR _RevenuePY = [Revenue PY]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _RevenuePY ),
+			        DIVIDE ( [Total Sales] - _RevenuePY, _RevenuePY )
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Time Intelligence\Revenue
+		lineageTag: 8228cb73-8bd7-4f94-bee2-6e94cdd6664b
+
+	measure 'KPI Revenue vs PY' =
+			VAR _Variance = [Revenue YoY Variance]
+			VAR _VariancePct = [Revenue YoY %]
+			VAR _AmountSign = SWITCH ( TRUE (), _Variance > 0, "+", _Variance < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _Variance ) || ISBLANK ( _VariancePct ),
+			        BLANK (),
+			        "vs PY: " & _AmountSign &
+			        FORMAT ( DIVIDE ( ABS ( _Variance ), 1000000 ), "$0.0M" ) &
+			        " | " & FORMAT ( _VariancePct, "+0.0%;-0.0%;0.0%" )
+			    )
+		displayFolder: 05 KPIs\Executive\Revenue
+		lineageTag: a301405e-510e-4c5c-a1bc-b5c06a8f23cc
+
+	measure Revenue = [Total Sales]
+		formatString: $#,0;($#,0);$0
+		displayFolder: 01 Core Metrics\Revenue
+		lineageTag: 4a823609-d4ca-47a2-9aca-d630f325bfd9
+
+	measure 'Revenue Budget' = [Budget Amount]
+		formatString: $#,0;($#,0);$0
+		displayFolder: 02 Business Metrics\Budget
+		lineageTag: 4d3bd593-8de1-41ac-8cf6-82f281cfae2e
+
+	measure 'Revenue vs Budget' =
+			VAR _Budget = [Revenue Budget]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Budget ),
+			        [Revenue] - _Budget
+			    )
+		formatString: +$#,0;-$#,0;$0
+		displayFolder: 02 Business Metrics\Budget
+		lineageTag: 44346320-b0af-4a27-a013-28aaff631a28
+
+	measure 'Revenue vs Budget %' = DIVIDE ( [Revenue vs Budget], [Revenue Budget] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 02 Business Metrics\Budget
+		lineageTag: c708a08f-0f96-4a67-81af-071140f2989c
+
+	measure 'Revenue Budget Attainment %' = DIVIDE ( [Revenue], [Revenue Budget] )
+		formatString: 0.0%
+		displayFolder: 02 Business Metrics\Budget
+		lineageTag: 0c34d4a4-1a37-4b9f-a8b7-537aa55d1b64
+
+	measure 'KPI Revenue vs Budget' =
+			VAR _VariancePct = [Revenue vs Budget %]
+			VAR _Position =
+			    SWITCH (
+			        TRUE (),
+			        _VariancePct > 0, "above budget",
+			        _VariancePct < 0, "below budget",
+			        "on budget"
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( _VariancePct ),
+			        BLANK (),
+			        IF (
+			            _VariancePct = 0,
+			            _Position,
+			            FORMAT ( ABS ( _VariancePct ), "0.0%" ) & " " & _Position
+			        )
+			    )
+		displayFolder: 05 KPIs\Executive\Budget
+		lineageTag: ea173010-8f70-419a-a9c6-86c059cc1ced
+
+	measure 'KPI Revenue vs Budget Color' =
+			VAR _Value = [Revenue vs Budget]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Value ), BLANK (),
+			        _Value > 0, [HexCode_green],
+			        _Value < 0, [HexCode_red],
+			        "#6B7280"
+			    )
+		displayFolder: 05 KPIs\Executive\Budget
+		lineageTag: 7f3d0693-4cd9-41fd-bc7d-bbe4607e9a92
+
+	measure 'KPI Revenue Growth vs Target Color' =
+			VAR _Value = [Revenue Growth vs Target (pp)]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Value ), BLANK (),
+			        _Value > 0, "#168A4A",
+			        _Value < 0, "#C53B4A",
+			        "#6B7280"
+			    )
+		displayFolder: 05 KPIs\Executive\Growth
+		lineageTag: cfb50abc-2476-4de7-a914-69a8ec4b9528
+
+	measure 'Gross Profit' = [Sales - Gross Profit]
+		formatString: $#,0;($#,0);$0
+		displayFolder: 02 Business Metrics\Profitability
+		lineageTag: 78e7fc7f-b687-43b1-9b04-cd7a323d73d3
+
+	measure 'Gross Margin %' = [Sales - Gross Margin %]
+		formatString: 0.0%
+		displayFolder: 02 Business Metrics\Profitability
+		lineageTag: a99dc5e5-a038-4534-8609-1afe19f4d0eb
+
+	measure 'Gross Margin YoY Change (pp)' = [Sales - Gross Margin Growth]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Time Intelligence\Profitability
+		lineageTag: 4ae79297-6208-4047-bc51-6566a860ad48
+
+	measure 'Revenue Growth %' = [Sales Growth %]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 02 Business Metrics\Growth
+		lineageTag: cb3c32db-92f9-490a-9537-a3bff06a6068
+
+	measure 'Revenue Growth % PY' = [Sales Growth % PY]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Time Intelligence\Growth
+		lineageTag: 1ab8fdd7-7fc9-4ac7-98f2-a3920f0b6772
+
+	measure 'Revenue Growth Acceleration (pp)' = [Sales Growth % Change]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Time Intelligence\Growth
+		lineageTag: b43eb13b-0b72-451e-9af1-f7f3179c8fae
+
+	measure 'Revenue Growth Target %' = [Sales Growth Target %]
+		formatString: 0.0%
+		displayFolder: 02 Business Metrics\Growth
+		lineageTag: 941cd9c7-13f6-40de-af85-56ffbc31e08c
+
+	measure 'Revenue Growth vs Target (pp)' = [Sales Target Variance]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 02 Business Metrics\Growth
+		lineageTag: 712936a0-5da7-4d2d-a91a-5f1fdb082b84
+
+	measure 'Revenue Growth Target Achievement %' = [Sales Growth Achievement %]
+		formatString: 0.0%
+		displayFolder: 02 Business Metrics\Growth
+		lineageTag: c3cfcf5d-22d8-4da9-aa6a-a354f9cde490
+
+	measure 'Revenue Growth Target Status' = [Sales Growth Status]
+		displayFolder: 02 Business Metrics\Growth
+		lineageTag: 664945e6-912b-427d-8953-12768e94f0ac
+
+	measure 'Revenue PY' = [Sales PY]
+		formatString: $#,0;($#,0);$0
+		displayFolder: 03 Time Intelligence\Revenue
+		lineageTag: e9260e34-f1ae-4335-8e80-a863c2957e29
+
+	measure 'Revenue YoY Variance' = [Sales YoY]
+		formatString: $#,0;($#,0);$0
+		displayFolder: 03 Time Intelligence\Revenue
+		lineageTag: 1c31b508-1697-4788-8204-07801ed60a86
+
+	measure 'KPI Gross Margin vs PY' = [KPI_Sales_Gross Margin YOY]
+		displayFolder: 05 KPIs\Executive\Profitability
+		lineageTag: 89da4cde-8f60-434b-a495-7ea869543505
+
+	measure 'KPI Revenue Growth vs Target' = [KPI_Sales Growth vs Target]
+		displayFolder: 05 KPIs\Executive\Growth
+		lineageTag: 6cc846bf-1e3f-40ab-9c30-4effe9afc90e
+
+	measure 'KPI Gross Margin vs PY Color' = [Sales - Gross Margin Growth_color]
+		displayFolder: 05 KPIs\Executive\Profitability
+		lineageTag: c253ad2f-9d44-4307-bc1c-1e49634cf7b2
+
+	measure 'KPI Revenue vs PY Color' = [Sales_YOY_color]
+		displayFolder: 05 KPIs\Executive\Revenue
+		lineageTag: 618b8a98-0ff8-405c-ae81-e37e293af1a5
+
+	measure 'KPI Revenue Growth vs PY Growth' = [KPI_Sales_Growth%_Change]
+		displayFolder: 05 KPIs\Executive\Growth
+		lineageTag: d7e71d0e-dbd0-4206-90a9-17c98608a815
+
+	measure 'KPI Gross Margin PY' =
+			VAR _PYMargin = [Gross Margin % PY]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _PYMargin ),
+			        "PY Margin: " & FORMAT ( _PYMargin, "0.0%" )
+			    )
+		displayFolder: 05 KPIs\Executive\Profitability
+		lineageTag: 5364aae9-87c1-4d13-9984-06113cab0baa
+
+	measure 'KPI Revenue Budget' =
+			VAR _Budget = [Revenue Budget]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Budget ),
+			        "Budget: " & FORMAT ( DIVIDE ( _Budget, 1000000 ), "$0.0M" )
+			    )
+		displayFolder: 05 KPIs\Executive\Budget
+		lineageTag: 950431a6-1a31-4ad4-94c0-58bf3ef2b44c
+
+	measure 'KPI Revenue vs PY (combined)' =
+			VAR _Variance = [Revenue YoY Variance]
+			VAR _VariancePct = [Revenue YoY %]
+			VAR _AmountSign = SWITCH ( TRUE (), _Variance > 0, "+", _Variance < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _Variance ) || ISBLANK ( _VariancePct ),
+			        BLANK (),
+			        "vs PY: " & _AmountSign &
+			        FORMAT ( DIVIDE ( ABS ( _Variance ), 1000000 ), "$0.0M" ) &
+			        " | " & FORMAT ( _VariancePct, "+0.0%;-0.0%;0.0%" )
+			    )
+		displayFolder: 05 KPIs\Executive\Revenue
+		lineageTag: 24684bfe-c9ef-48b7-8b84-869a948cfa56
+
+	measure 'KPI Gross Margin vs PY (combined)' =
+			VAR _Change = [Gross Margin YoY Change (pp)]
+			VAR _PYMargin = [Gross Margin % PY]
+			RETURN
+			    IF (
+			        ISBLANK ( _Change ) || ISBLANK ( _PYMargin ),
+			        BLANK (),
+			        "vs PY: " & FORMAT ( _Change * 100, "+0.0;-0.0;0.0" ) &
+			        " pp | PY Margin: " & FORMAT ( _PYMargin, "0.0%" )
+			    )
+		displayFolder: 05 KPIs\Executive\Profitability
+		lineageTag: 2cec873b-9edf-4e46-851a-7532bf93ec65
+
+	measure 'KPI Revenue Growth vs Target (combined)' =
+			VAR _Target = [Revenue Growth Target %]
+			VAR _Variance = [Revenue Growth vs Target (pp)]
+			VAR _VarianceText =
+			    SWITCH (
+			        TRUE (),
+			        _Variance > 0,
+			            FORMAT ( _Variance * 100, "+0.0" ) & " pp above target",
+			        _Variance < 0,
+			            "-" & FORMAT ( ABS ( _Variance ) * 100, "0.0" ) & " pp below target",
+			        "on target"
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( _Target ) || ISBLANK ( _Variance ),
+			        BLANK (),
+			        "Target: " & FORMAT ( _Target, "0.0%" ) & " | " & _VarianceText
+			    )
+		displayFolder: 05 KPIs\Executive\Growth
+		lineageTag: 02406fcd-1bd8-447c-b797-79065b98eb1f
+
+	measure 'KPI Revenue vs Budget (combined)' =
+			VAR _VariancePct = [Revenue vs Budget %]
+			VAR _Budget = [Revenue Budget]
+			VAR _VarianceText =
+			    SWITCH (
+			        TRUE (),
+			        _VariancePct > 0,
+			            FORMAT ( ABS ( _VariancePct ), "0.0%" ) & " above budget",
+			        _VariancePct < 0,
+			            FORMAT ( ABS ( _VariancePct ), "0.0%" ) & " below budget",
+			        "on budget"
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( _VariancePct ) || ISBLANK ( _Budget ),
+			        BLANK (),
+			        _VarianceText & " | Budget: " &
+			        FORMAT ( DIVIDE ( _Budget, 1000000 ), "$0.0M" )
+			    )
+		displayFolder: 05 KPIs\Executive\Budget
+		lineageTag: 78a63ae4-c1de-4415-bf2e-ed45564a19ea
+
+	measure 'Campaign Incremental Sales PY' =
+			CALCULATE (
+			    [Campaign Incremental Sales],
+			    SAMEPERIODLASTYEAR ( DimDate[Date] )
+			)
+		formatString: $#,0;($#,0);$0
+		displayFolder: 04 Marketing Analytics\Time Intelligence
+		lineageTag: d31610cd-713e-4fd4-aee2-4e2cd2b12c98
+
+	measure 'Campaign Incremental Sales YoY' =
+			VAR _SalesPY = [Campaign Incremental Sales PY]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _SalesPY ),
+			        [Campaign Incremental Sales] - _SalesPY
+			    )
+		formatString: +$#,0;-$#,0;$0
+		displayFolder: 04 Marketing Analytics\Time Intelligence
+		lineageTag: e83a1521-bc22-4db3-baa3-d17a70c81c92
+
+	measure 'Campaign Incremental Sales YoY %' =
+			DIVIDE (
+			    [Campaign Incremental Sales YoY],
+			    [Campaign Incremental Sales PY]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Marketing Analytics\Time Intelligence
+		lineageTag: 6849a0fc-e889-4ff5-a7c8-faf8d896da14
+
+	measure 'KPI Campaign Incremental Sales vs PY (combined)' =
+			VAR _Variance = [Campaign Incremental Sales YoY]
+			VAR _VariancePct = [Campaign Incremental Sales YoY %]
+			VAR _AbsoluteVariance = ABS ( _Variance )
+			VAR _Sign = SWITCH ( TRUE (), _Variance > 0, "+", _Variance < 0, "-", "" )
+			VAR _AmountText =
+			    SWITCH (
+			        TRUE (),
+			        _AbsoluteVariance >= 1000000000,
+			            FORMAT ( DIVIDE ( _AbsoluteVariance, 1000000000 ), "$0.0B" ),
+			        _AbsoluteVariance >= 1000000,
+			            FORMAT ( DIVIDE ( _AbsoluteVariance, 1000000 ), "$0.0M" ),
+			        _AbsoluteVariance >= 1000,
+			            FORMAT ( DIVIDE ( _AbsoluteVariance, 1000 ), "$0K" ),
+			        FORMAT ( _AbsoluteVariance, "$0" )
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( _Variance ) || ISBLANK ( _VariancePct ),
+			        BLANK (),
+			        "vs PY: " & _Sign & _AmountText &
+			        " | " & FORMAT ( _VariancePct, "+0.0%;-0.0%;0.0%" )
+			    )
+		displayFolder: 05 KPIs\Marketing
+		lineageTag: 3525794b-567a-409a-8761-e948735dea1d
+
+	measure 'Campaign ROI PY' =
+			CALCULATE (
+			    [Campaign ROI],
+			    SAMEPERIODLASTYEAR ( DimDate[Date] )
+			)
+		formatString: 0.0%
+		displayFolder: 04 Marketing Analytics\Time Intelligence
+		lineageTag: 2c208aa6-6bd6-4435-ae7f-c9ddd66d847e
+
+	measure 'Campaign ROI YoY Change (pp)' =
+			VAR _ROIPY = [Campaign ROI PY]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _ROIPY ),
+			        [Campaign ROI] - _ROIPY
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Marketing Analytics\Time Intelligence
+		lineageTag: 9931d8a4-7342-4856-9d4e-b4486f621423
+
+	measure 'KPI Campaign ROI vs PY (combined)' =
+			VAR _ROIPY = [Campaign ROI PY]
+			VAR _Change = [Campaign ROI YoY Change (pp)]
+			RETURN
+			    IF (
+			        ISBLANK ( _ROIPY ) || ISBLANK ( _Change ),
+			        BLANK (),
+			        "vs PY: " & FORMAT ( _Change * 100, "+0.0;-0.0;0.0" ) &
+			        " pp | PY ROI: " & FORMAT ( _ROIPY, "0.0%" )
+			    )
+		displayFolder: 05 KPIs\Marketing
+		lineageTag: 4f4e88e2-d897-44ce-a366-21d6814b334a
+
+	measure 'Campaign Spend PY' =
+			CALCULATE (
+			    [Campaign Spend],
+			    SAMEPERIODLASTYEAR ( DimDate[Date] )
+			)
+		formatString: $#,0;($#,0);$0
+		displayFolder: 04 Marketing Analytics\Time Intelligence
+		lineageTag: 8bf6656e-8bd4-445d-877c-4230c366df06
+
+	measure 'Campaign Spend YoY' =
+			VAR _SpendPY = [Campaign Spend PY]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _SpendPY ),
+			        [Campaign Spend] - _SpendPY
+			    )
+		formatString: +$#,0;-$#,0;$0
+		displayFolder: 04 Marketing Analytics\Time Intelligence
+		lineageTag: 6ee04cf2-1420-45c7-b912-b761a24fb624
+
+	measure 'Campaign Spend YoY %' = DIVIDE ( [Campaign Spend YoY], [Campaign Spend PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 Marketing Analytics\Time Intelligence
+		lineageTag: 1aafb905-808e-4d5d-a3e5-b2181dffd973
+
+	measure 'KPI Campaign Spend vs PY (combined)' =
+			VAR _Variance = [Campaign Spend YoY]
+			VAR _VariancePct = [Campaign Spend YoY %]
+			VAR _AbsoluteVariance = ABS ( _Variance )
+			VAR _Sign = SWITCH ( TRUE (), _Variance > 0, "+", _Variance < 0, "-", "" )
+			VAR _AmountText =
+			    SWITCH (
+			        TRUE (),
+			        _AbsoluteVariance >= 1000000000,
+			            FORMAT ( DIVIDE ( _AbsoluteVariance, 1000000000 ), "$0.0B" ),
+			        _AbsoluteVariance >= 1000000,
+			            FORMAT ( DIVIDE ( _AbsoluteVariance, 1000000 ), "$0.0M" ),
+			        _AbsoluteVariance >= 1000,
+			            FORMAT ( DIVIDE ( _AbsoluteVariance, 1000 ), "$0K" ),
+			        FORMAT ( _AbsoluteVariance, "$0" )
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( _Variance ) || ISBLANK ( _VariancePct ),
+			        BLANK (),
+			        "vs PY: " & _Sign & _AmountText &
+			        " | " & FORMAT ( _VariancePct, "+0.0%;-0.0%;0.0%" )
+			    )
+		displayFolder: 05 KPIs\Marketing
+		lineageTag: c9979c18-e3e0-42c7-b031-9d1d19c2dc60
+
+	measure 'Campaign Incremental Sales Primary Color' =
+			VAR _Change = [Campaign Incremental Sales YoY]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Change ), "#FFFFFF",
+			        _Change > 0, [HexCode_green],
+			        _Change < 0, [HexCode_red],
+			        "#FFFFFF"
+			    )
+		displayFolder: 07 Presentation\Colors
+		lineageTag: 9c344e7a-d8b6-41e5-996c-6947b4605fd4
+
+	measure 'Campaign ROI Primary Color' =
+			VAR _Change = [Campaign ROI YoY Change (pp)]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Change ), "#FFFFFF",
+			        _Change > 0, [HexCode_green],
+			        _Change < 0, [HexCode_red],
+			        "#FFFFFF"
+			    )
+		displayFolder: 07 Presentation\Colors
+		lineageTag: d5a77f5d-2d37-48bc-ba70-212ba80513f9
+
+	measure 'Campaign Spend Primary Color' = "#526575"
+		displayFolder: 07 Presentation\Colors
+		lineageTag: fe439ff9-2923-4d90-b75d-2515d787e9db
+
+	measure 'Pareto 80% Point (Y)' =
+			VAR _CurrentRank = [Campaign Rank by Margin]
+			VAR _CutoffRank = [Promotions to 80%]
+			RETURN
+			    IF (
+			        _CurrentRank = _CutoffRank,
+			        [Cumulative Margin %]
+			    )
+		formatString: 0.0%
+		displayFolder: 04 Marketing Analytics\Pareto
+		lineageTag: 4c45691f-ca5a-4a2f-859b-8ee897fbb9c1
+
+	measure 'Pareto Column Color' =
+			VAR _CurrentRank = [Campaign Rank by Margin]
+			VAR _CutoffRank = [Promotions to 80%]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _CurrentRank ) || ISBLANK ( _CutoffRank ), "#BFC7D1",
+			        _CurrentRank < _CutoffRank, "#1F4E79",
+			        _CurrentRank = _CutoffRank, "#F28E2B",
+			        "#BFC7D1"
+			    )
+		displayFolder: 07 Presentation\Colors
+		lineageTag: ddf75811-6b3b-44ee-9f3d-8bda7702818b
+
+	measure '80% Margin Threshold' = 0.80
+		displayFolder: 04 Marketing Analytics\Pareto
+		lineageTag: 574d1fc8-3d49-4e7f-812c-f7e9e86fbef4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column _
+		formatString: 0
+		lineageTag: cd74d7f2-4548-4b85-ab3e-3e90fc5f17fe
+		summarizeBy: none
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = User
+
+	partition _Measures = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 2345af91b9894aa9bf7cb66b7dec6f91
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

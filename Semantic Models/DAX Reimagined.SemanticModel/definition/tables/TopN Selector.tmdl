@@ -1,0 +1,23 @@
+table 'TopN Selector'
+	lineageTag: eb038db7-5adb-415a-8de0-8fd1c5d3007d
+
+	column N
+		dataType: int64
+		formatString: 0
+		lineageTag: a2301545-e025-4b1e-9ac6-79e84f6d73fa
+		summarizeBy: sum
+		sourceColumn: N
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'TopN Selector' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlWK1YlWMjSAUBCeEZAXCwA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [N = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"N", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

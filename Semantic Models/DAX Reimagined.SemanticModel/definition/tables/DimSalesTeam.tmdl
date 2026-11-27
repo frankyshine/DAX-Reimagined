@@ -1,0 +1,78 @@
+table DimSalesTeam
+	lineageTag: d1a1fc78-f081-440e-91a6-b70dd094970e
+
+	column TeamKey
+		dataType: int64
+		formatString: 0
+		lineageTag: eb070234-b8ed-4094-abd2-e3a695ec8171
+		summarizeBy: count
+		sourceColumn: TeamKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column TeamName
+		dataType: string
+		lineageTag: 37bdd72c-fcfb-469e-8c29-eb7043cb17fb
+		summarizeBy: none
+		sourceColumn: TeamName
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionKey
+		dataType: int64
+		formatString: 0
+		lineageTag: b51bfdbe-f847-4bb3-8b0d-b8d139b271c6
+		summarizeBy: count
+		sourceColumn: RegionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionName
+		dataType: string
+		lineageTag: 5c07d955-437a-4f70-89a3-1655858070df
+		summarizeBy: none
+		sourceColumn: RegionName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ManagerKey
+		dataType: int64
+		formatString: 0
+		lineageTag: c2d84971-1e49-4ea9-9a7d-02818f09532c
+		summarizeBy: none
+		sourceColumn: ManagerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column TeamLeadRepKey
+		dataType: int64
+		formatString: 0
+		lineageTag: db73c195-47dc-4fe2-b6a7-9cbbb0a2931a
+		summarizeBy: count
+		sourceColumn: TeamLeadRepKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsActive
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 524c6203-f748-478f-85d5-7ecd6c7be126
+		summarizeBy: none
+		sourceColumn: IsActive
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimSalesTeam = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 DAX Reimagined\Capstone5\DAX_Reimagined_Sales_Performance_Data_Foundation.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "DimSalesTeam", Kind = "Sheet"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 1", {{"Column2", type text}, {"Column4", type text}}),
+				  #"Promoted headers" = Table.PromoteHeaders(#"Changed column type", [PromoteAllScalars = true]),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Promoted headers", {{"TeamKey", Int64.Type}, {"RegionKey", Int64.Type}, {"ManagerKey", Int64.Type}, {"TeamLeadRepKey", Int64.Type}, {"IsActive", type logical}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

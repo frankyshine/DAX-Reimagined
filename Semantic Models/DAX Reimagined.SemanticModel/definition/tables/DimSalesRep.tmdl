@@ -1,0 +1,111 @@
+table DimSalesRep
+	lineageTag: fb4b3f3b-6dc9-4284-a7ca-9ef40023be7f
+
+	column SalesRepKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f5a1dc3-ef6c-49f4-91cd-1040000def7e
+		summarizeBy: none
+		sourceColumn: SalesRepKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesRepName
+		dataType: string
+		lineageTag: 6be9df09-f790-4b4f-9dc4-967b4ef066fc
+		summarizeBy: none
+		sourceColumn: SalesRepName
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesRepEmail
+		dataType: string
+		lineageTag: 241d177b-a58d-424b-9eed-8c2e9cc87bb9
+		summarizeBy: none
+		sourceColumn: SalesRepEmail
+
+		annotation SummarizationSetBy = Automatic
+
+	column TeamKey
+		dataType: int64
+		formatString: 0
+		lineageTag: c2eba288-1734-4b71-b579-f9e0e42c0387
+		summarizeBy: count
+		sourceColumn: TeamKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column TeamName
+		dataType: string
+		lineageTag: 42c581d3-4f3d-48ea-ae19-86107e73cb5f
+		summarizeBy: none
+		sourceColumn: TeamName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ManagerKey
+		dataType: int64
+		formatString: 0
+		lineageTag: e5380d39-77b2-4bb3-94dd-effd200c3bc0
+		summarizeBy: none
+		sourceColumn: ManagerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 4875fdfc-eb08-4456-8ce5-399939490486
+		summarizeBy: count
+		sourceColumn: RegionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionName
+		dataType: string
+		lineageTag: 513eae67-1b1f-4abd-9270-52cd9a20c283
+		summarizeBy: none
+		sourceColumn: RegionName
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnnualBaseSalary
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f28aeb6-e655-4a09-9d6f-ffb302fca0ac
+		summarizeBy: sum
+		sourceColumn: AnnualBaseSalary
+
+		annotation SummarizationSetBy = Automatic
+
+	column PlanCode
+		dataType: string
+		lineageTag: b921b4dd-43ab-4c61-b12f-9673c13ea9f9
+		summarizeBy: none
+		sourceColumn: PlanCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsActive
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6d2d49cd-8a0d-4198-9eb0-045ec686443b
+		summarizeBy: none
+		sourceColumn: IsActive
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimSalesRep = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 DAX Reimagined\Capstone5\DAX_Reimagined_Sales_Performance_Data_Foundation.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "DimSalesRep", Kind = "Sheet"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 1", {{"Column2", type text}, {"Column3", type text}, {"Column5", type text}, {"Column8", type text}, {"Column10", type text}}),
+				  #"Promoted headers" = Table.PromoteHeaders(#"Changed column type", [PromoteAllScalars = true]),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Promoted headers", {{"SalesRepKey", Int64.Type}, {"TeamKey", Int64.Type}, {"ManagerKey", Int64.Type}, {"RegionKey", Int64.Type}, {"AnnualBaseSalary", Int64.Type}, {"IsActive", type logical}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

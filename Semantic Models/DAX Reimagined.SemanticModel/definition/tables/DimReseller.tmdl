@@ -1,0 +1,49 @@
+table DimReseller
+	lineageTag: 3695a8a1-853c-4bac-8a79-dee16e2064a2
+
+	column ResellerKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 9d79f362-2b15-4ab7-bf80-fd8344cdf094
+		summarizeBy: none
+		sourceColumn: ResellerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ResellerName
+		dataType: string
+		lineageTag: 4f2c42f5-d4d4-4dcc-93c5-ea1ba65384aa
+		summarizeBy: none
+		sourceColumn: ResellerName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tier
+		dataType: string
+		lineageTag: 693b2dfe-fbef-440e-82df-be0532f28132
+		summarizeBy: none
+		sourceColumn: Tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column Territory
+		dataType: string
+		lineageTag: 72d5ffee-3549-4701-a6b2-5e050042ca50
+		summarizeBy: none
+		sourceColumn: Territory
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimReseller = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 Executive Dashboards\Dashboards\Dashboards.xlsx"), null, true),
+				    DimReseller_Sheet = Source{[Item="DimReseller",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(DimReseller_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ResellerKey", Int64.Type}, {"ResellerName", type text}, {"Tier", type text}, {"Territory", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

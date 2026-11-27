@@ -1,0 +1,63 @@
+table DimPromotion
+	lineageTag: 13615223-b2f7-47f5-a996-ce8e240f844c
+
+	column PromotionKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 6bf5de88-e9aa-4e0a-b7e0-66cff58700a1
+		summarizeBy: none
+		sourceColumn: PromotionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column PromotionName
+		dataType: string
+		lineageTag: eb87fccf-656e-4a2e-9cba-64c33c31a428
+		summarizeBy: none
+		sourceColumn: PromotionName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 10c7074f-9364-4b8f-bdda-acd6a2234a5a
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiscountPct
+		dataType: double
+		lineageTag: b4030ac0-1bc5-4426-9ec1-f78006c22819
+		summarizeBy: none
+		sourceColumn: DiscountPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LiftFactor
+		dataType: double
+		lineageTag: 282fb9c7-174d-4b68-a12f-e3bc36d2faf4
+		summarizeBy: none
+		sourceColumn: LiftFactor
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition DimPromotion = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 Executive Dashboards\Dashboards\Dashboards.xlsx"), null, true),
+				    DimPromotion_Sheet = Source{[Item="DimPromotion",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(DimPromotion_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"PromotionKey", Int64.Type}, {"PromotionName", type text}, {"Category", type text}, {"DiscountPct", type number}, {"LiftFactor", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

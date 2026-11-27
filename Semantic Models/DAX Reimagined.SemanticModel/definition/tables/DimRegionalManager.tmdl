@@ -1,0 +1,87 @@
+table DimRegionalManager
+	lineageTag: 36f0485c-99dd-48d0-aaf4-608848930d90
+
+	column ManagerKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 9befcc87-d65a-433d-878e-a09a4567df6e
+		summarizeBy: none
+		sourceColumn: ManagerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ManagerName
+		dataType: string
+		lineageTag: b17670c2-bfe9-4135-84ee-e97a66cfbe1f
+		summarizeBy: none
+		sourceColumn: ManagerName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ManagerEmail
+		dataType: string
+		lineageTag: 343eb713-bbe0-473c-ad1e-d8b273dcc828
+		summarizeBy: none
+		sourceColumn: ManagerEmail
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 50740677-a6fc-4305-b7f2-c4daa3b843ca
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionName
+		dataType: string
+		lineageTag: ffc93686-f97d-4bad-aaf6-bf486e31ea86
+		summarizeBy: none
+		sourceColumn: RegionName
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnnualBaseSalary
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f49b24f-9753-4a72-b1c9-74ad50e1e13b
+		summarizeBy: sum
+		sourceColumn: AnnualBaseSalary
+
+		annotation SummarizationSetBy = Automatic
+
+	column IncentiveTargetPct
+		dataType: double
+		lineageTag: 0cadce70-dce2-41bf-b09b-403e8fe35d31
+		summarizeBy: sum
+		sourceColumn: IncentiveTargetPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IsActive
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b83a1a67-f939-43a5-b942-523a19477c09
+		summarizeBy: none
+		sourceColumn: IsActive
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimRegionalManager = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 DAX Reimagined\Capstone5\DAX_Reimagined_Sales_Performance_Data_Foundation.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "DimRegionalManager", Kind = "Sheet"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 1", {{"Column2", type text}, {"Column3", type text}, {"Column5", type text}}),
+				  #"Promoted headers" = Table.PromoteHeaders(#"Changed column type", [PromoteAllScalars = true]),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Promoted headers", {{"ManagerKey", Int64.Type}, {"RegionKey", Int64.Type}, {"AnnualBaseSalary", Int64.Type}, {"IncentiveTargetPct", type number}, {"IsActive", type logical}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

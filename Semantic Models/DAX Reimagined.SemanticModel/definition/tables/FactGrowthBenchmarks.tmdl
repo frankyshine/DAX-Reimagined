@@ -1,0 +1,54 @@
+table FactGrowthBenchmarks
+	lineageTag: 54811cad-fe5e-46c7-bc48-ef2573bfbe78
+
+	column ProductCategory
+		dataType: string
+		lineageTag: 4f859320-fa85-4ae3-af65-75eb211d7406
+		summarizeBy: none
+		sourceColumn: ProductCategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c67664a-f35f-475a-8cc6-791310d03934
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column TargetGrowthPct
+		dataType: double
+		lineageTag: 9c28adb4-a37a-4641-ba7e-ce991affd5d5
+		summarizeBy: sum
+		sourceColumn: TargetGrowthPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column YearDateKey = ```
+			
+			[Year] * 10000 + 101
+			
+			```
+		formatString: 0
+		lineageTag: b9a5fcbe-8581-4969-8569-ff9543c969ce
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactGrowthBenchmarks = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 Executive Dashboards\Dashboards\Dashboards.xlsx"), null, true),
+				    FactGrowthBenchmarks_Sheet = Source{[Item="FactGrowthBenchmarks",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(FactGrowthBenchmarks_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ProductCategory", type text}, {"Year", Int64.Type}, {"TargetGrowthPct", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

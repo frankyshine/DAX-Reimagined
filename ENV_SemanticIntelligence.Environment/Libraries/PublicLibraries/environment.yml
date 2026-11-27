@@ -1,0 +1,4 @@
+dependencies:
+  - pip:
+      - semantic-link-labs==0.18.1
+      - semantic-link-sempy==0.14.3

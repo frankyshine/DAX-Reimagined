@@ -1,0 +1,48 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DateRangeSelector","MetricSelector_Sales","DimCustomer","DimProduct","DimReseller","FactCampaignPerformance","FactCurrency","FactGrowthBenchmarks","FactInventory","FactSales","DimPromotion","FactBudget","TopN Selector","DimRegionalManager","DimSalesTeam","DimSalesRep","BridgeRepReseller","FactSalesQuota","FactRepCompInputs","FactManagerComp","CommissionBands","ManagerBonusBands","SecurityUserSales"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","TMDLView_Desktop","DevMode"]
+
+ref table DateReference
+ref table DimDate
+ref table _Measures
+ref table DateRangeSelector
+ref table MetricSelector_Sales
+ref table 'Currency Selector'
+ref table DimCustomer
+ref table DimProduct
+ref table DimReseller
+ref table FactCampaignPerformance
+ref table FactCurrency
+ref table FactGrowthBenchmarks
+ref table FactInventory
+ref table FactSales
+ref table DimPromotion
+ref table FactBudget
+ref table 'TopN Selector'
+ref table MetricSelector_Campaigns
+ref table SecurityUserRegion
+ref table DimRegionalManager
+ref table DimSalesTeam
+ref table DimSalesRep
+ref table BridgeRepReseller
+ref table FactSalesQuota
+ref table FactRepCompInputs
+ref table FactManagerComp
+ref table CommissionBands
+ref table ManagerBonusBands
+ref table SecurityUserSales
+
+ref role DynamicRegionAccess
+
+ref cultureInfo en-US
+

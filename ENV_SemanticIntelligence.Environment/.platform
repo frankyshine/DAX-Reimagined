@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Environment",
+    "displayName": "ENV_SemanticIntelligence",
+    "description": "Environment"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "13716e4f-97c6-bdc3-4e8e-afa3ff06e05a"
+  }
+}

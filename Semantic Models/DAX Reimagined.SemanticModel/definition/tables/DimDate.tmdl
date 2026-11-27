@@ -1,0 +1,248 @@
+table DimDate
+	lineageTag: e0e53a5a-21ce-41b2-bab7-c5bc085ae4a8
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: bdbcdcf4-6bfc-4f60-9208-d5cb80de4868
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateKey
+		formatString: 0
+		lineageTag: d87d3d23-2aa2-4cd3-83fb-62c5c425a948
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[DateKey]
+
+		annotation SummarizationSetBy = Automatic
+
+	column CalendarYear
+		formatString: 0
+		lineageTag: fa2083e2-748f-4eaa-a641-ab003566bb06
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[CalendarYear]
+
+		annotation SummarizationSetBy = User
+
+	column YearShort
+		lineageTag: ea369ec3-0375-46fb-aa83-6a57919fc87f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[YearShort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		formatString: 0
+		lineageTag: 539953f7-c198-43dc-9646-e72aa5e5cfd0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[MonthNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNameShort
+		lineageTag: af76b20e-f918-4aa7-b5b7-148f537992be
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[MonthNameShort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNameLong
+		lineageTag: 83978cb5-68b3-43a3-be59-3900558d8d18
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[MonthNameLong]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthInitial
+		lineageTag: 16de0c0f-eb7f-4687-afc8-7ae96f33ae87
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[MonthInitial]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 8dcfc60f-9072-4e81-b59b-d7a9aeecb87e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearQuarter
+		lineageTag: 79a94be8-2815-4d1b-b56d-85b247b91a24
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[YearQuarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthText
+		lineageTag: 4c422fdc-aa20-4a49-b030-63158a75cb5c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[YearMonthText]
+		sortByColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthNumber
+		lineageTag: 718cc053-d54e-44bb-b620-3a92ed12d17b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[YearMonthNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekdayNameShort
+		lineageTag: d5a013d5-d753-4921-99de-818a7d85a837
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[WeekdayNameShort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekdayNameLong
+		lineageTag: a5df93d0-3d02-413b-9301-f6045ac88032
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[WeekdayNameLong]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayOfWeek
+		formatString: 0
+		lineageTag: 32ed5a7b-0e08-46db-967a-11810ac1b3c7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[DayOfWeek]
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsWeekend
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1dd3bd3e-07c1-4c1f-ad76-b352ed2f5eca
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[IsWeekend]
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsMonthStart
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 33b1a127-ec72-4a7d-8eb1-bc9df4098a78
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[IsMonthStart]
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsMonthEnd
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1b58622d-fe30-4af5-93b0-c2901178422a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[IsMonthEnd]
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReportingDate
+		formatString: General Date
+		lineageTag: daf1579d-762d-4553-b06a-c6d5d5fdc88f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[ReportingDate]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalYear
+		lineageTag: 8eb52857-f2ca-44dc-b772-e4a5aa352a5e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[FiscalYear]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalYearShort
+		lineageTag: f992e175-b6d4-44a6-a332-e580a410313f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[FiscalYearShort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalMonthNumber
+		formatString: 0
+		lineageTag: 87b0beef-4f68-4d32-8a00-9938960e3915
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[FiscalMonthNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalQuarterNumber
+		formatString: 0
+		lineageTag: c57005d0-959b-4a01-ba8e-fc9605248097
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[FiscalQuarterNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalQuarter
+		lineageTag: a0ec2f97-cc47-408d-b302-94e09709a615
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[FiscalQuarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalYearQuarter
+		lineageTag: 3ffef8ab-36ed-4af8-877f-ca56a53495f4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[FiscalYearQuarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monthkey = INT ( DimDate[DateKey] / 100 )
+		formatString: 0
+		lineageTag: 8cc687b8-f05e-40fd-a0ff-d6625dd9d3a7
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthDateKey
+		formatString: 0
+		lineageTag: c8a27baa-e219-468a-bfc8-7072185607d9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[MonthDateKey]
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearDateKey
+		formatString: 0
+		lineageTag: 706e9aa9-80a8-4f4e-9814-b4af5280ad47
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateReference[YearDateKey]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimDate = calculated
+		mode: import
+		source = DateReference
+
+	annotation PBI_Id = dbdbac5d1ab9429bbb258f8f327a8bce
+

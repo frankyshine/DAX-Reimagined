@@ -1,0 +1,79 @@
+table FactRepCompInputs
+	lineageTag: 74c548d5-f13f-4cb9-9657-1952314123b8
+
+	column PeriodKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 925f00fc-318e-45e5-aa20-32c24af5a50c
+		summarizeBy: count
+		sourceColumn: PeriodKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column PeriodDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 6202a9fc-ba37-49c3-acdd-9e919307fdf0
+		summarizeBy: count
+		sourceColumn: PeriodDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesRepKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 27254463-f876-487c-a15d-d5520896a2a4
+		summarizeBy: none
+		sourceColumn: SalesRepKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column BasePayMonthly
+		dataType: double
+		lineageTag: fa002e84-250f-48d1-a301-904da9622e18
+		summarizeBy: sum
+		sourceColumn: BasePayMonthly
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CommissionPlanCode
+		dataType: string
+		lineageTag: 35cdb1ed-543e-424e-b01b-6d92b5992b40
+		summarizeBy: none
+		sourceColumn: CommissionPlanCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column CommissionEligible
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 3c1a65e1-5ad5-4682-b256-4ff7358d5f8e
+		summarizeBy: none
+		sourceColumn: CommissionEligible
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompCurrency
+		dataType: string
+		lineageTag: f0d117a0-bc63-4bd2-a227-3f6c82276d90
+		summarizeBy: none
+		sourceColumn: CompCurrency
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactRepCompInputs = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 DAX Reimagined\Capstone5\DAX_Reimagined_Sales_Performance_Data_Foundation.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "FactRepCompInputs", Kind = "Sheet"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 1", {{"Column5", type text}, {"Column7", type text}}),
+				  #"Promoted headers" = Table.PromoteHeaders(#"Changed column type", [PromoteAllScalars = true]),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Promoted headers", {{"PeriodKey", Int64.Type}, {"PeriodDateKey", Int64.Type}, {"SalesRepKey", Int64.Type}, {"BasePayMonthly", type number}, {"CommissionEligible", type logical}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,72 @@
+table ManagerBonusBands
+	lineageTag: 0822854a-4402-4137-befc-949db0080d4f
+
+	column IncentivePlanCode
+		dataType: string
+		lineageTag: 71e79960-affa-42c4-b108-988374de2e26
+		summarizeBy: none
+		sourceColumn: IncentivePlanCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BandOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: 5fedb060-5ef6-4096-8ee8-ec362808522a
+		summarizeBy: none
+		sourceColumn: BandOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column AttainmentFromPct
+		dataType: double
+		lineageTag: 9d76b928-2883-4368-b9a3-41cad37bb5fb
+		summarizeBy: sum
+		sourceColumn: AttainmentFromPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AttainmentToPct
+		dataType: double
+		lineageTag: cda90f37-aebc-426b-a311-a91f8affe2ae
+		summarizeBy: sum
+		sourceColumn: AttainmentToPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TargetPayoutMultiplier
+		dataType: double
+		lineageTag: eac42eb7-49f6-4442-ad8d-8ca7e47da712
+		summarizeBy: sum
+		sourceColumn: TargetPayoutMultiplier
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BandLabel
+		dataType: string
+		lineageTag: db819cff-9158-4dad-81ca-9824e4549d96
+		summarizeBy: none
+		sourceColumn: BandLabel
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ManagerBonusBands = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 DAX Reimagined\Capstone5\DAX_Reimagined_Sales_Performance_Data_Foundation.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "ManagerBonusBands", Kind = "Sheet"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 1", {{"Column1", type text}, {"Column6", type text}}),
+				  #"Promoted headers" = Table.PromoteHeaders(#"Changed column type", [PromoteAllScalars = true]),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Promoted headers", {{"BandOrder", Int64.Type}, {"AttainmentFromPct", type number}, {"AttainmentToPct", type number}, {"TargetPayoutMultiplier", type number}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

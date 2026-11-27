@@ -1,0 +1,90 @@
+table FactSalesQuota
+	lineageTag: 9258cc58-510a-4619-a740-a8db7b4707bb
+
+	column PeriodKey
+		dataType: int64
+		formatString: 0
+		lineageTag: f551ce7b-a81d-416c-9f0f-6e29f25594a4
+		summarizeBy: count
+		sourceColumn: PeriodKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column PeriodDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: aaadba2b-d938-46e4-8ab3-9c54badc8ce2
+		summarizeBy: count
+		sourceColumn: PeriodDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesRepKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 34ce3ee4-c52c-4e64-b3ad-7a083a90672a
+		summarizeBy: count
+		sourceColumn: SalesRepKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column TeamKey
+		dataType: int64
+		formatString: 0
+		lineageTag: e2ed4d82-0903-4788-ae08-da3e02cb7eaa
+		summarizeBy: count
+		sourceColumn: TeamKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionKey
+		dataType: int64
+		formatString: 0
+		lineageTag: ef6ffaa6-589c-4ee7-a658-251aaaf601ac
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column QuotaAmount
+		dataType: double
+		lineageTag: 2e18e539-a91d-44fa-989c-a2c5db4842e7
+		summarizeBy: sum
+		sourceColumn: QuotaAmount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AnnualTargetGrowthPct
+		dataType: double
+		lineageTag: 2d8b9249-6809-47f4-ba96-fb040ec4a7fa
+		summarizeBy: sum
+		sourceColumn: AnnualTargetGrowthPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column QuotaPlanBasis
+		dataType: string
+		lineageTag: fc467b94-5d68-4a9e-bc45-3fb0943ec7f8
+		summarizeBy: none
+		sourceColumn: QuotaPlanBasis
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactSalesQuota = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 DAX Reimagined\Capstone5\DAX_Reimagined_Sales_Performance_Data_Foundation.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "FactSalesQuota", Kind = "Sheet"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 1", {{"Column8", type text}}),
+				  #"Promoted headers" = Table.PromoteHeaders(#"Changed column type", [PromoteAllScalars = true]),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Promoted headers", {{"PeriodKey", Int64.Type}, {"PeriodDateKey", Int64.Type}, {"SalesRepKey", Int64.Type}, {"TeamKey", Int64.Type}, {"RegionKey", Int64.Type}, {"QuotaAmount", type number}, {"AnnualTargetGrowthPct", type number}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

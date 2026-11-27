@@ -1,0 +1,104 @@
+table BridgeRepReseller
+	lineageTag: 017435d4-5af0-4d43-872d-9653183c88d9
+
+	column SalesRepKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 1c10ff06-b3e6-4fff-b0f2-6c54884ea2bd
+		summarizeBy: count
+		sourceColumn: SalesRepKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ResellerKey
+		dataType: int64
+		formatString: 0
+		lineageTag: af2bbc62-ff15-4360-8c6d-1991cf85ddbd
+		summarizeBy: none
+		sourceColumn: ResellerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ResellerName
+		dataType: string
+		lineageTag: fb6d5fdf-e0a4-4013-bce0-9819c94c8a54
+		summarizeBy: none
+		sourceColumn: ResellerName
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 20535941-8bce-405f-b941-c8eba22d98ac
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionName
+		dataType: string
+		lineageTag: 1e443c3e-a39b-4dc5-8a80-f7647e1da1c7
+		summarizeBy: none
+		sourceColumn: RegionName
+
+		annotation SummarizationSetBy = Automatic
+
+	column TeamKey
+		dataType: int64
+		formatString: 0
+		lineageTag: c8b26501-c648-48b0-a0e1-2bcc99a15c7e
+		summarizeBy: count
+		sourceColumn: TeamKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column EffectiveFrom
+		dataType: int64
+		formatString: 0
+		lineageTag: b0fa7eed-b475-4712-913c-f19f8f5773d3
+		summarizeBy: sum
+		sourceColumn: EffectiveFrom
+
+		annotation SummarizationSetBy = Automatic
+
+	column EffectiveTo
+		dataType: int64
+		formatString: 0
+		lineageTag: b2d6475f-b061-40af-8317-f77c158ad721
+		summarizeBy: sum
+		sourceColumn: EffectiveTo
+
+		annotation SummarizationSetBy = Automatic
+
+	column AllocationPct
+		dataType: int64
+		formatString: 0
+		lineageTag: af543ca7-f301-44b6-b9e6-f61ef5587a5e
+		summarizeBy: sum
+		sourceColumn: AllocationPct
+
+		annotation SummarizationSetBy = Automatic
+
+	column AssignmentBasis
+		dataType: string
+		lineageTag: 986e13ef-2892-480a-a6dc-5113849dbcae
+		summarizeBy: none
+		sourceColumn: AssignmentBasis
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BridgeRepReseller = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 DAX Reimagined\Capstone5\DAX_Reimagined_Sales_Performance_Data_Foundation.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "BridgeRepReseller", Kind = "Sheet"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 1", {{"Column3", type text}, {"Column5", type text}, {"Column10", type text}}),
+				  #"Promoted headers" = Table.PromoteHeaders(#"Changed column type", [PromoteAllScalars = true]),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Promoted headers", {{"SalesRepKey", Int64.Type}, {"ResellerKey", Int64.Type}, {"RegionKey", Int64.Type}, {"TeamKey", Int64.Type}, {"EffectiveFrom", Int64.Type}, {"EffectiveTo", Int64.Type}, {"AllocationPct", Int64.Type}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

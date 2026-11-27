@@ -1,0 +1,72 @@
+table CommissionBands
+	lineageTag: b4579021-4e5b-43c9-ad82-c8676fec6284
+
+	column CommissionPlanCode
+		dataType: string
+		lineageTag: c259565b-01c8-40a5-9cd8-b5ab4b3165ba
+		summarizeBy: none
+		sourceColumn: CommissionPlanCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BandOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: 3e016ed9-c48e-4d1d-aef5-481ca825abf8
+		summarizeBy: none
+		sourceColumn: BandOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column AttainmentFromPct
+		dataType: double
+		lineageTag: 92592dd4-2b3f-451b-9d5c-3c330e9bffec
+		summarizeBy: sum
+		sourceColumn: AttainmentFromPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AttainmentToPct
+		dataType: double
+		lineageTag: 47a70603-270b-4963-bd3e-d59d27d660a4
+		summarizeBy: sum
+		sourceColumn: AttainmentToPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CommissionRate
+		dataType: double
+		lineageTag: 8aa29c3d-c726-4059-bfef-6afd1eddc1fe
+		summarizeBy: sum
+		sourceColumn: CommissionRate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BandLabel
+		dataType: string
+		lineageTag: 36a351ba-fceb-4115-8786-323d7f5742ff
+		summarizeBy: none
+		sourceColumn: BandLabel
+
+		annotation SummarizationSetBy = Automatic
+
+	partition CommissionBands = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 DAX Reimagined\Capstone5\DAX_Reimagined_Sales_Performance_Data_Foundation.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "CommissionBands", Kind = "Sheet"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 1", {{"Column1", type text}, {"Column6", type text}}),
+				  #"Promoted headers" = Table.PromoteHeaders(#"Changed column type", [PromoteAllScalars = true]),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Promoted headers", {{"BandOrder", Int64.Type}, {"AttainmentFromPct", type number}, {"AttainmentToPct", type number}, {"CommissionRate", type number}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

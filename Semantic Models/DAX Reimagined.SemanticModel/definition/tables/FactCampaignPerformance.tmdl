@@ -1,0 +1,140 @@
+table FactCampaignPerformance
+	lineageTag: 9ea642db-33a1-4f24-996d-c674a86e1394
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 7d83d200-5b79-4754-bb16-94ccb9858cde
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column PromotionKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 16c69e82-5581-4b01-b480-d86bb849122a
+		summarizeBy: none
+		sourceColumn: PromotionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 84d3015f-7114-476a-8ae0-7126af8eb1fe
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Spend
+		dataType: double
+		lineageTag: 6da00279-45e0-4e2a-b2fb-521cd0320729
+		summarizeBy: sum
+		sourceColumn: Spend
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IncrementalSales
+		dataType: double
+		lineageTag: 9b7ea81c-9508-463c-817d-e0605eb27d0b
+		summarizeBy: sum
+		sourceColumn: IncrementalSales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column UpliftPct
+		dataType: double
+		lineageTag: 5b4f8da3-ad31-4d40-9160-8926390d144e
+		summarizeBy: sum
+		sourceColumn: UpliftPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ROI
+		dataType: double
+		lineageTag: 3f621b41-abb0-4fbd-b8bb-a209f156b477
+		summarizeBy: sum
+		sourceColumn: ROI
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IncrementalMargin
+		dataType: double
+		lineageTag: 1a23893e-b58e-43d9-9343-8caedd1ce0dc
+		summarizeBy: sum
+		sourceColumn: IncrementalMargin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Impressions
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f48396d-4573-4ae7-8b67-f8c5318fdb41
+		summarizeBy: sum
+		sourceColumn: Impressions
+
+		annotation SummarizationSetBy = Automatic
+
+	column Reach
+		dataType: int64
+		formatString: 0
+		lineageTag: 4154c932-33cc-4a77-a146-2f8e9816fd73
+		summarizeBy: sum
+		sourceColumn: Reach
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clicks
+		dataType: int64
+		formatString: 0
+		lineageTag: 92c17abb-3ce0-4308-a00b-de83c78af19b
+		summarizeBy: sum
+		sourceColumn: Clicks
+
+		annotation SummarizationSetBy = Automatic
+
+	column Conversions
+		dataType: int64
+		formatString: 0
+		lineageTag: bf890e80-61fb-41dc-96f6-d40e8e2dcadf
+		summarizeBy: sum
+		sourceColumn: Conversions
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 9053e1eb-df89-4a18-b286-d15a8d51d905
+		summarizeBy: count
+		sourceColumn: YearDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactCampaignPerformance = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 Executive Dashboards\Dashboards\Dashboards.xlsx"), null, true),
+				    FactCampaignPerformance_Sheet = Source{[Item="FactCampaignPerformance",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(FactCampaignPerformance_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Year", Int64.Type}, {"PromotionKey", Int64.Type}, {"ProductKey", Int64.Type}, {"Spend", type number}, {"IncrementalSales", type number}, {"UpliftPct", type number}, {"ROI", type number}, {"IncrementalMargin", type number}, {"Impressions", Int64.Type}, {"Reach", Int64.Type}, {"Clicks", Int64.Type}, {"Conversions", Int64.Type}, {"YearDateKey", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

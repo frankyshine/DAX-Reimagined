@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "a9f613b2b72ba06802cb",
+  "displayName": "Executive Revenue Performance-Light",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "29d7d6a079a72b86cb83",
+      "target": "741d7bf0ea015a6968b9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "29d7d6a079a72b86cb83",
+      "target": "ab31703d256d0dab89ae",
+      "type": "NoFilter"
+    },
+    {
+      "source": "29d7d6a079a72b86cb83",
+      "target": "25980d34c50dc07cc800",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6d883817338340610ba4",
+      "target": "741d7bf0ea015a6968b9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6d883817338340610ba4",
+      "target": "25980d34c50dc07cc800",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6d883817338340610ba4",
+      "target": "ab31703d256d0dab89ae",
+      "type": "NoFilter"
+    }
+  ]
+}

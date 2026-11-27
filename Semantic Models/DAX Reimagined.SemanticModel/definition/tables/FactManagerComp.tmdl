@@ -1,0 +1,89 @@
+table FactManagerComp
+	lineageTag: b14a32f8-a78d-495b-841b-5892837d483d
+
+	column PeriodKey
+		dataType: int64
+		formatString: 0
+		lineageTag: ce3f37a5-1e85-4d3c-a063-7b4eb4f31dd8
+		summarizeBy: count
+		sourceColumn: PeriodKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column PeriodDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 2cc7d74d-53f0-467a-a060-c27548c55b2e
+		summarizeBy: count
+		sourceColumn: PeriodDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ManagerKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 1b88e942-131d-43e4-9d06-c64de6dedc8c
+		summarizeBy: none
+		sourceColumn: ManagerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 669e3045-3ed6-421e-b286-dfbd04bc5439
+		summarizeBy: count
+		sourceColumn: RegionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column BasePayMonthly
+		dataType: double
+		lineageTag: a889768f-13f3-45b3-ac02-af55fd00aa04
+		summarizeBy: sum
+		sourceColumn: BasePayMonthly
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IncentiveTargetPct
+		dataType: double
+		lineageTag: b0babe36-85fd-4f6d-8832-aabcad95a5a2
+		summarizeBy: sum
+		sourceColumn: IncentiveTargetPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IncentivePlanCode
+		dataType: string
+		lineageTag: c819350f-f8a2-4a4b-b899-5b186e076454
+		summarizeBy: none
+		sourceColumn: IncentivePlanCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompCurrency
+		dataType: string
+		lineageTag: f78378bd-3335-4cb8-b174-3b382a93d2bc
+		summarizeBy: none
+		sourceColumn: CompCurrency
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactManagerComp = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 DAX Reimagined\Capstone5\DAX_Reimagined_Sales_Performance_Data_Foundation.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "FactManagerComp", Kind = "Sheet"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 1", {{"Column7", type text}, {"Column8", type text}}),
+				  #"Promoted headers" = Table.PromoteHeaders(#"Changed column type", [PromoteAllScalars = true]),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Promoted headers", {{"PeriodKey", Int64.Type}, {"PeriodDateKey", Int64.Type}, {"ManagerKey", Int64.Type}, {"RegionKey", Int64.Type}, {"BasePayMonthly", type number}, {"IncentiveTargetPct", type number}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

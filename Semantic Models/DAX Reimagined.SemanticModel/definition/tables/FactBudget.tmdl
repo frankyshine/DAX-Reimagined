@@ -1,0 +1,73 @@
+table FactBudget
+	lineageTag: 6cccdf50-e8db-44c0-a8a0-35e600b79485
+
+	column BudgetYear
+		dataType: int64
+		formatString: 0
+		lineageTag: f54d1bcc-6285-4ae6-8843-58e807dc9689
+		summarizeBy: sum
+		sourceColumn: BudgetYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column BudgetMonthKey
+		dataType: int64
+		formatString: 0
+		lineageTag: a55df5cb-5be6-4380-af89-501fb85dd860
+		summarizeBy: count
+		sourceColumn: BudgetMonthKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column BudgetDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 95c94c40-1acb-491e-a1d5-b79e9695b17d
+		summarizeBy: count
+		sourceColumn: BudgetDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 0593f018-5704-4905-a6c0-c1371e115b43
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column BudgetAmount
+		dataType: double
+		lineageTag: c766ce24-32e3-4b09-84ed-1b30b7213ecc
+		summarizeBy: sum
+		sourceColumn: BudgetAmount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column YearDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 30a98163-e8fa-4904-8326-2c958648a3a2
+		summarizeBy: count
+		sourceColumn: YearDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactBudget = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 Executive Dashboards\Dashboards\Dashboards.xlsx"), null, true),
+				    FactBudget_Sheet = Source{[Item="FactBudget",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(FactBudget_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"BudgetYear", Int64.Type}, {"BudgetMonthKey", Int64.Type}, {"BudgetDateKey", Int64.Type}, {"ProductKey", Int64.Type}, {"BudgetAmount", type number}, {"YearDateKey", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

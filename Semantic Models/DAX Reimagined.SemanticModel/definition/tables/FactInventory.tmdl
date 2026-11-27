@@ -1,0 +1,45 @@
+table FactInventory
+	lineageTag: e26e8341-72dd-4a4b-b8d2-8bfd86d6f6ef
+
+	column ProductKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 6ddc27a8-84cf-4bc0-adb7-ceeb73fab001
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column QuantityOnHand
+		dataType: int64
+		formatString: 0
+		lineageTag: a79db919-9ab6-413c-bbb9-38ae99c188e5
+		summarizeBy: sum
+		sourceColumn: QuantityOnHand
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 642004e2-70ce-4279-9798-67bef1f2aaf4
+		summarizeBy: count
+		sourceColumn: MonthDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactInventory = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\fadje\OneDrive\POWER BI\0 Executive Dashboards\Dashboards\Dashboards.xlsx"), null, true),
+				    FactInventory_Sheet = Source{[Item="FactInventory",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(FactInventory_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ProductKey", Int64.Type}, {"QuantityOnHand", Int64.Type}, {"MonthDateKey", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

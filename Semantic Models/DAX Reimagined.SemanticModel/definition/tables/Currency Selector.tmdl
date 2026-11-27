@@ -1,0 +1,51 @@
+table 'Currency Selector'
+	lineageTag: 19749163-ed0c-4eee-bd35-a93f7673819a
+
+	measure 'Sales for Bikes (Broken)' = ```
+			
+			CALCULATE (
+			    [Total Sales],
+			    FILTER (
+			        SELECTCOLUMNS ( DimProduct, "Cat", dimProduct[Category] ),
+			        [Cat] = "Bikes"
+			    )
+			)
+			
+			
+			
+			```
+		displayFolder: 08 Learning Examples\Filter Context and TREATAS
+		lineageTag: 057ba410-fe5f-440e-9403-a76f6e3241a7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sales for Bikes (Fixed)' =
+			
+			CALCULATE (
+			    [Total Sales],
+			    TREATAS (
+			        FILTER (
+			            SELECTCOLUMNS ( DimProduct, "Cat", DimProduct[Category] ),
+			            [Cat] = "Bikes"
+			        ),
+			        DimProduct[Category]
+			    )
+			)
+		displayFolder: 08 Learning Examples\Filter Context and TREATAS
+		lineageTag: 0eed446d-b41c-4dea-a8cf-5b23e4190d9d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Currency
+		lineageTag: 3ee6908c-fc75-41c7-ac3e-a3adef1783af
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Currency Selector' = calculated
+		mode: import
+		source = { "USD", "EUR", "GBP", "JPY", "CNY" }
+
+	annotation PBI_Id = 9a0f54dda7cb459584f5cf7855cea87a
+

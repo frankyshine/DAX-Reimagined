@@ -1,0 +1,318 @@
+table DateReference
+	lineageTag: b79b6cd8-3915-4fee-b9d8-0c95023a2a7d
+
+	column Date
+		formatString: General Date
+		lineageTag: 69e21dc4-a611-431f-880e-7963d44884f0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateKey
+		formatString: 0
+		lineageTag: b79d8825-5d29-482e-9519-574ed3eb08e9
+		summarizeBy: count
+		isNameInferred
+		sourceColumn: [DateKey]
+
+		annotation SummarizationSetBy = Automatic
+
+	column CalendarYear
+		formatString: 0
+		lineageTag: 229a1c21-b051-42c0-a32a-e60c957b9188
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [CalendarYear]
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearShort
+		lineageTag: 1885523c-4a3d-4e32-b0bc-3bd6f2549108
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [YearShort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		formatString: 0
+		lineageTag: caea8d46-18dc-4568-bc55-44a64eb85f9a
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [MonthNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNameShort
+		lineageTag: dd88f7c9-f6be-4647-8f49-73bf6b64ed76
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthNameShort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNameLong
+		lineageTag: ef52a529-bda7-4739-92cb-42ed718df796
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthNameLong]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthInitial
+		lineageTag: 2c980f5b-18ec-4d68-a1aa-f2e39d89f0ca
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthInitial]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 48a3d900-7ccb-439b-a3ac-442ed009bd81
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearQuarter
+		lineageTag: 8ceaacab-3133-4587-ab0e-1225b51820b0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [YearQuarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthText
+		lineageTag: 5fe22403-d176-4b92-bbfe-fb9501878722
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [YearMonthText]
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthNumber
+		lineageTag: e8a95102-7d3a-42f6-9692-9f8fc4e51565
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [YearMonthNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekdayNameShort
+		lineageTag: 373dcc2a-ac38-4afe-9752-10b4b56294f3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [WeekdayNameShort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekdayNameLong
+		lineageTag: 638c9661-b32f-434e-9254-5866c2a9ceeb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [WeekdayNameLong]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayOfWeek
+		formatString: 0
+		lineageTag: 57ab4d09-aee4-4876-8d96-e976a215ff76
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [DayOfWeek]
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsWeekend
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 265fc0cd-bfd1-46cb-9236-529ca0c9510f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [IsWeekend]
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsMonthStart
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0612cbd5-e54d-4e39-b54e-eea0dbbe9d7c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [IsMonthStart]
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsMonthEnd
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: fe82f2f6-c6cd-417f-b4f3-9f72b3ee58a9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [IsMonthEnd]
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReportingDate
+		formatString: General Date
+		lineageTag: 045d0c58-a3df-4edf-ba91-df0aa200aebb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ReportingDate]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalYear
+		lineageTag: deaaa081-fa08-4e04-bd2f-853150eabcd0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [FiscalYear]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalYearShort
+		lineageTag: 51f9a31f-2dc0-4152-ac8e-c1970f8c6ade
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [FiscalYearShort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalMonthNumber
+		formatString: 0
+		lineageTag: aa96d443-177c-4391-92e2-fe4b01c1ad8b
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [FiscalMonthNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalQuarterNumber
+		formatString: 0
+		lineageTag: 76150b7f-991f-40f4-b1a0-e240df4e92c4
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [FiscalQuarterNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalQuarter
+		lineageTag: 038590b8-fb36-4bbf-a182-a07d77ac4ede
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [FiscalQuarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalYearQuarter
+		lineageTag: 37398bc2-629b-49f0-9e51-dddc163dfba0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [FiscalYearQuarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthDateKey
+		formatString: 0
+		lineageTag: 31a84cc6-e80a-447d-ac06-17aeb7c683d7
+		summarizeBy: count
+		isNameInferred
+		sourceColumn: [MonthDateKey]
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearDateKey
+		formatString: 0
+		lineageTag: 95e65314-064a-4b3c-9bd4-dc58300afef2
+		summarizeBy: count
+		isNameInferred
+		sourceColumn: [YearDateKey]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DateReference = calculated
+		mode: import
+		source = ```
+				
+				
+				// VAR StartDate =
+				//     MINX (
+				//         Sales,
+				//         DATE (
+				//             INT ( Sales[OrderDateKey] / 10000 ),
+				//             INT ( MOD ( Sales[OrderDateKey], 10000 ) / 100 ),
+				//             MOD ( Sales[OrderDateKey], 100 )
+				//         )
+				//     )
+				
+				// VAR EndDate =
+				//     MAXX (
+				//         Sales,
+				//         DATE (
+				//             INT ( Sales[OrderDateKey] / 10000 ),
+				//             INT ( MOD ( Sales[OrderDateKey], 10000 ) / 100 ),
+				//             MOD ( Sales[OrderDateKey], 100 )
+				//         )
+				//     )
+				
+				VAR StartDate = Date(2020,1,1)
+				VAR EndDate = Date(2025,12,31)
+				
+				
+				RETURN
+				
+				ADDCOLUMNS (
+				    CALENDAR (
+				        StartDate,
+				        EndDate
+				    ),
+				
+				    -- DateKey in YYYYMMDD format
+				    "DateKey", YEAR ( [Date] ) * 10000 + MONTH ( [Date] ) * 100 + DAY ( [Date] ),
+				    "MonthDateKey", YEAR ( [Date] ) * 10000 + MONTH ( [Date] ) * 100 + 1,
+				    "YearDateKey", YEAR ( [Date] ) * 10000 +  101,
+				    -- Standard Calendar
+				    "CalendarYear", YEAR ( [Date] ),
+				    "YearShort", RIGHT ( YEAR ( [Date] ), 2 ),
+				    "MonthNumber", MONTH ( [Date] ),
+				    "MonthNameShort", FORMAT ( [Date], "MMM" ),
+				    "MonthNameLong", FORMAT ( [Date], "MMMM" ),
+				    "MonthInitial", LEFT ( FORMAT ( [Date], "MMMM" ), 1 ),
+				    "Quarter", "Q" & FORMAT ( [Date], "Q" ),
+				    "YearQuarter", RIGHT ( YEAR ( [Date] ), 2 ) & "-Q" & FORMAT ( [Date], "Q" ),
+				    "YearMonthText", FORMAT ( [Date], "MMM yy" ),
+				    "YearMonthNumber", FORMAT ( [Date], "yy-MM" ),
+				    "WeekdayNameShort", FORMAT ( [Date], "ddd" ),
+				    "WeekdayNameLong", FORMAT ( [Date], "dddd" ),
+				    "DayOfWeek", WEEKDAY ( [Date], 2 ),
+				    "IsWeekend", IF ( WEEKDAY ( [Date], 2 ) >= 6, TRUE, FALSE ),
+				    "IsMonthStart", IF ( DAY ( [Date] ) = 1, TRUE, FALSE ),
+				    "IsMonthEnd", IF ( [Date] = EOMONTH ( [Date], 0 ), TRUE, FALSE ),
+				    "ReportingDate", EOMONTH([Date],0),
+				-- Fiscal Calendar (Assuming Fiscal Year starts in July)
+				   "FiscalYear", 
+				    "FY" & YEAR ( [Date] ) + IF ( MONTH ( [Date] ) >= 7, 1, 0 ),
+				
+				"FiscalYearShort",
+				    "FY" & RIGHT (
+				        YEAR ( [Date] ) + IF ( MONTH ( [Date] ) >= 7, 1, 0 ),
+				    2 ),
+				
+				"FiscalMonthNumber", 
+				    MOD ( MONTH ( [Date] ) - 7 + 12, 12 ) + 1,
+				
+				"FiscalQuarterNumber",
+				    INT ( ( MOD ( MONTH ( [Date] ) - 7 + 12, 12 ) ) / 3 ) + 1,
+				
+				"FiscalQuarter",
+				    "FYQ" & INT ( ( MOD ( MONTH ( [Date] ) - 7 + 12, 12 ) ) / 3 ) + 1,
+				
+				"FiscalYearQuarter",
+				    "FY" &
+				        RIGHT (
+				            YEAR ( [Date] ) + IF ( MONTH ( [Date] ) >= 7, 1, 0 ),
+				        2 ) & "-Q" & INT ( ( MOD ( MONTH ( [Date] ) - 7 + 12, 12 ) ) / 3 ) + 1)
+				```
+
+	annotation PBI_Id = d5d00c03e8d94334b63ad3266dc78ec4
+

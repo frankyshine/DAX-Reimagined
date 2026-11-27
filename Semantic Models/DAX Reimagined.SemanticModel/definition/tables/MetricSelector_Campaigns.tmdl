@@ -1,0 +1,19 @@
+table MetricSelector_Campaigns
+	lineageTag: e572123e-8025-45e1-9953-1b92951121f9
+
+	column Metric
+		lineageTag: 3ce39c8f-146d-4531-8b61-48a56ab6edb7
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition MetricSelector_Campaigns = calculated
+		mode: import
+		source = ```
+				{"Margin","ROI","Sales","CPA"}
+				
+				```
+
+	annotation PBI_Id = 1f0e75e163724f2d9f831212c974ff98
+

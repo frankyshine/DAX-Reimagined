@@ -1,0 +1,135 @@
+table SecurityUserRegion
+	lineageTag: 64a5a4aa-8b03-434f-b1b2-febe7e11046f
+
+	column UserPrincipalName
+		lineageTag: 62ef7e06-ab2a-45cf-a6ad-8c05f70402fe
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [UserPrincipalName]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		lineageTag: 6b07ef67-0924-4e54-8d74-80735afa5abd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Region]
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccessLevel
+		lineageTag: 2eefd33c-5bbb-47f3-9576-d03a1321ddd7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [AccessLevel]
+
+		annotation SummarizationSetBy = Automatic
+
+	column EffectiveFrom
+		formatString: General Date
+		lineageTag: 1d902cd9-4148-44ac-b65f-ba57b8e78212
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [EffectiveFrom]
+
+		annotation SummarizationSetBy = Automatic
+
+	column EffectiveTo
+		formatString: General Date
+		lineageTag: 473313fc-be33-4678-875d-44b0520eb6cd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [EffectiveTo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsActive
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 06d048c0-9ac8-4951-ace1-2cafa798c4ae
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [IsActive]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SecurityUserRegion = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "UserPrincipalName", STRING,
+				    "Region", STRING,
+				    "AccessLevel", STRING,
+				    "EffectiveFrom", DATETIME,
+				    "EffectiveTo", DATETIME,
+				    "IsActive", BOOLEAN,
+				    {
+				        {
+				            "east.manager@baninanalytic.com",
+				            "East",
+				            "Regional Manager",
+				            dt"2026-01-01",
+				            dt"2099-12-31",
+				            TRUE
+				        },
+				        {
+				            "west.manager@baninanalytic.com",
+				            "West",
+				            "Regional Manager",
+				            dt"2026-01-01",
+				            dt"2099-12-31",
+				            TRUE
+				        },
+				        {
+				            "central.manager@baninanalytic.com",
+				            "Central",
+				            "Regional Manager",
+				            dt"2026-01-01",
+				            dt"2099-12-31",
+				            TRUE
+				        },
+				        {
+				            "south.manager@baninanalytic.com",
+				            "South",
+				            "Regional Manager",
+				            dt"2026-01-01",
+				            dt"2099-12-31",
+				            TRUE
+				        },
+				        {
+				            "eastwest.manager@baninanalytic.com",
+				            "East",
+				            "Multi-Region Manager",
+				            dt"2026-01-01",
+				            dt"2099-12-31",
+				            TRUE
+				        },
+				        {
+				            "eastwest.manager@baninanalytic.com",
+				            "West",
+				            "Multi-Region Manager",
+				            dt"2026-01-01",
+				            dt"2099-12-31",
+				            TRUE
+				        },
+				        {
+				            "sales.executive@baninanalytic.com",
+				            "*",
+				            "Enterprise",
+				            dt"2026-01-01",
+				            dt"2099-12-31",
+				            TRUE
+				        },
+				        {
+				            "former.manager@baninanalytic.com",
+				            "East",
+				            "Regional Manager",
+				            dt"2025-01-01",
+				            dt"2025-12-31",
+				            FALSE
+				        }
+				    }
+				)
+
+	annotation PBI_Id = 55f6d14a5e0b4c4e8f17f8eb6e237226
+
